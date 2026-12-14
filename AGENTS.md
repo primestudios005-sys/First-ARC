@@ -12,7 +12,7 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - Activities include tasks, repeating habits, courses, and videos. Link them to goals and support scheduled days, times, and deadlines. Users can paste a video link, open it, and mark it watched.
 - Today shows due and overdue activities. Check-ins support done, partly done, or skipped, with an optional note. For study and video check-ins, ask for one thing learned.
 - Week compares planned and done by day and by goal. Weeks start Monday. Show partly done separately from done.
-- Each screen has a question-mark control explaining how to use it. Keep the Help page current with shipped features. Empty states offer a next action and errors explain how to recover.
+- Each screen has a question-mark control explaining how to use it. Put the question mark after the label text. Keep the Help page current with shipped features. Empty states offer a next action and errors explain how to recover.
 
 ### Phase 2
 

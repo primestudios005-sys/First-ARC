@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import PlannerPage from "../planner-page";
+
+export const metadata: Metadata = { title: "Help | First Arc" };
+
+export default function HelpPage() {
+  return (
+    <PlannerPage current="/help">
+      <h1 className="mb-5 text-3xl font-semibold">Help</h1>
+      <div className="space-y-4">
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Sign in</h2>
+          <p>Enter your email address and use the one-time code in your inbox. If the code expires, request a new one.</p>
+        </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Goals</h2>
+          <p>Add a goal, then add milestones to break it into smaller steps. Use the filters to find goals you completed or archived.</p>
+          <Link href="/goals" className="inline-flex min-h-11 items-center underline">Open goals</Link>
+        </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Activities</h2>
+          <p>Choose Add activity and pick a task, habit, course, or video. Link it to a goal or leave it as a standalone activity.</p>
+          <p>Habits can repeat daily, on chosen days, or a set number of times each week. Weeks start on Monday.</p>
+          <p>For a video, paste the link, open it from its card, and mark it watched when you finish. Use the filters to find completed and archived activities.</p>
+          <Link href="/activities" className="inline-flex min-h-11 items-center underline">Open activities</Link>
+        </section>
+      </div>
+    </PlannerPage>
+  );
+}

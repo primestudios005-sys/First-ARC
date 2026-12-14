@@ -1,6 +1,6 @@
 # First Arc
 
-First Arc currently supports email sign-in, goals, and milestones. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
+First Arc currently supports email sign-in, goals, milestones, and activities. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
 
 ## Set up Supabase
 
@@ -18,6 +18,10 @@ First Arc currently supports email sign-in, goals, and milestones. The app uses 
 
 In the same Supabase project, open **SQL Editor** and choose **New query**. Copy the entire file [supabase/migrations/20261214150000_goals.sql](supabase/migrations/20261214150000_goals.sql), paste it into the editor, and click **Run**. Run it once per project. It creates the `goals` and `milestones` tables and their access policies.
 
+## Set up Activities
+
+After the Goals migration is applied, open **SQL Editor → New query** in the same Supabase project. Paste the entire [Activities migration](supabase/migrations/20261214160000_activities.sql) and click **Run** once. In a fresh project, run the Goals migration first.
+
 ## Run and test
 
 1. Install Node.js 22 or newer and pnpm. Run `pnpm install`.
@@ -33,3 +37,12 @@ Run `pnpm build` to check the production build and `pnpm start` to serve it loca
 2. Add a milestone, check it off, and refresh to check that it stays checked. Use **Edit goal** to update the reason or date.
 3. Complete the goal and check the Completed filter. Archive it and check Archived. Select **Move to active**, then try **Delete**, **Cancel**, and finally **Delete permanently** on a throwaway goal.
 4. Sign in as another user in a private window. Confirm the other user's goals and milestones never appear. Open `/goals` while signed out and check that it directs you to sign in.
+
+## Test activities
+
+1. Sign in, open Goals, then select **Activities** in the bottom navigation. Select **Add activity** and try all four types. Leave Goal blank for a standalone activity.
+2. Check each Habit repeat option. Add a video using an HTTPS URL, open it, and mark it watched. Try saving a blank title and a link beginning with `ftp://`.
+3. Filter by type, goal, and status. Complete and archive an activity, restore it to Active, then try canceling and confirming deletion.
+4. Use a second account to check that its Activities screen cannot see the first account's activities or offer its goals in the picker.
+
+Run `pnpm lint` and `pnpm build`. To run the database test on a disposable database with both migrations applied, use `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/activities.sql`. The test rolls back its fixtures.
