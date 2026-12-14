@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { getClient } from "./supabase";
+import { useSupabase } from "./supabase";
 import { useEffect, useState, type FormEvent } from "react";
 
 const inputClass = "w-full rounded-sm border border-silver/40 bg-background px-3 py-2.5";
 const buttonClass = "w-full rounded-sm bg-crimson px-4 py-3 font-semibold text-ink disabled:opacity-60";
 
 export default function SignIn() {
-  const [client, setClient] = useState<ReturnType<typeof getClient>>(null);
+  const client = useSupabase();
   const [ready, setReady] = useState(false);
   const [signedInEmail, setSignedInEmail] = useState("");
   const [email, setEmail] = useState("");
@@ -18,19 +18,13 @@ export default function SignIn() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const supabase = getClient();
-    setClient(supabase);
-    if (!supabase) {
-      setReady(true);
-      return;
-    }
-
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (!client) return;
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
       setSignedInEmail(session?.user.email ?? "");
       setReady(true);
     });
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [client]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +75,7 @@ export default function SignIn() {
     }
   }
 
-  if (!ready) return <p role="status">Loading sign-in…</p>;
+  if (client === undefined || (client && !ready)) return <p role="status">Loading sign-in…</p>;
 
   return (
     <>
