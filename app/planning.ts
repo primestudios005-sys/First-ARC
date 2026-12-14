@@ -22,6 +22,30 @@ export type WeekGoal = { id: string; title: string };
 export type Totals = { planned: number; done: number; partly_done: number; skipped: number; notCheckedIn: number };
 
 const midnight = (date: string) => new Date(date + "T00:00:00Z");
+function weekdayOf(date: string) {
+  return midnight(date).getUTCDay() || 7;
+}
+
+function planStart(activity: WeekActivity) {
+  return activity.start_date > activity.createdDate ? activity.start_date : activity.createdDate;
+}
+
+function includesHabitDate(activity: WeekActivity, date: string) {
+  return date >= planStart(activity) && (activity.end_date === null || date <= activity.end_date);
+}
+
+function deadline(activity: WeekActivity) {
+  return activity.type === "task" ? activity.due_date ?? activity.end_date : activity.end_date;
+}
+
+function isFixedPlanDay(activity: WeekActivity, date: string) {
+  if (date < planStart(activity)) return false;
+  if (activity.type !== "habit") return date === deadline(activity);
+  if (!includesHabitDate(activity, date)) return false;
+  return activity.repeat_mode === "daily" ||
+    (activity.repeat_mode === "weekdays" && !!activity.weekdays?.includes(weekdayOf(date)));
+}
+
 const blank = (): Totals => ({ planned: 0, done: 0, partly_done: 0, skipped: 0, notCheckedIn: 0 });
 
 export function addDays(date: string, days: number) {
@@ -31,7 +55,7 @@ export function addDays(date: string, days: number) {
 }
 
 export function mondayOf(date: string) {
-  const weekday = midnight(date).getUTCDay() || 7;
+  const weekday = weekdayOf(date);
   return addDays(date, 1 - weekday);
 }
 
@@ -67,8 +91,6 @@ export function summarizeWeek({
     const goalId = activity.goal_id;
     const goalTitle = goalId === null ? "No goal" : goalNames.get(goalId) ?? "Goal unavailable";
     const group = byGoal.get(goalId) ?? { goalId, title: goalTitle, totals: blank() };
-    const start = activity.start_date > activity.createdDate ? activity.start_date : activity.createdDate;
-    const inRange = (date: string) => date >= start && (activity.end_date === null || date <= activity.end_date);
     const flexible = activity.type === "habit" && activity.repeat_mode === "weekly";
     let hasPlan = false;
 
@@ -79,7 +101,7 @@ export function summarizeWeek({
     }
 
     if (activity.status !== "archived") {
-      if (flexible && activity.status === "active" && activity.times_per_week && days.some((day) => inRange(day.date))) {
+      if (flexible && activity.status === "active" && activity.times_per_week && days.some((day) => includesHabitDate(activity, day.date))) {
         const totals = blank();
         totals.planned = activity.times_per_week;
         for (const entry of recorded) totals[entry.status]++;
@@ -92,15 +114,9 @@ export function summarizeWeek({
         targets.push({ id: activity.id, title: activity.title, goalTitle, totals, unlogged });
         hasPlan = true;
       } else if (!flexible) {
-        for (const [index, day] of days.entries()) {
-          if (day.date < start || (activity.type === "habit" && !inRange(day.date))) continue;
-          const planned = activity.type === "habit"
-            ? activity.status === "active" && (
-                activity.repeat_mode === "daily" ||
-                (activity.repeat_mode === "weekdays" && activity.weekdays?.includes(index + 1))
-              )
-            : day.date === (activity.type === "task" ? activity.due_date ?? activity.end_date : activity.end_date);
-          if (!planned) continue;
+        for (const day of days) {
+          if (activity.type === "habit" && activity.status !== "active") continue;
+          if (!isFixedPlanDay(activity, day.date)) continue;
           hasPlan = true;
           day.totals.planned++;
           group.totals.planned++;
@@ -120,4 +136,47 @@ export function summarizeWeek({
     goals: [...byGoal.values()].sort((left, right) => left.title.localeCompare(right.title)),
     targets: targets.sort((left, right) => left.title.localeCompare(right.title)),
   };
+}
+
+export function currentStreak(today: string, activities: WeekActivity[], entries: WeekCheckIn[]) {
+  const byId = new Map(activities.map((activity) => [activity.id, activity]));
+  const earned = new Set<string>();
+
+  for (const entry of entries) {
+    if (entry.local_date > today || entry.status === "skipped") continue;
+    const activity = byId.get(entry.activity_id);
+    if (!activity) continue;
+    const isFlexible = activity.type === "habit" && activity.repeat_mode === "weekly";
+    const scheduled = isFlexible
+      ? includesHabitDate(activity, entry.local_date)
+      : isFixedPlanDay(activity, entry.local_date);
+    if (scheduled) earned.add(entry.local_date);
+  }
+
+  if (earned.size === 0) return 0;
+  const earnedDays = [...earned].sort();
+  let lastMiss = addDays(earnedDays[0], -1);
+  const yesterday = addDays(today, -1);
+
+  for (const activity of activities) {
+    if (activity.status === "archived") continue;
+    if (activity.type !== "habit") {
+      const day = deadline(activity);
+      if (day && day > lastMiss && day <= yesterday && isFixedPlanDay(activity, day) && !earned.has(day)) lastMiss = day;
+      continue;
+    }
+
+    // A flexible weekly target has no fixed day that can be missed.
+    if (activity.status !== "active" || activity.repeat_mode === "weekly") continue;
+    const end = activity.end_date && activity.end_date < yesterday ? activity.end_date : yesterday;
+    const start = planStart(activity);
+    for (let day = end; day >= start && day > lastMiss; day = addDays(day, -1)) {
+      if (isFixedPlanDay(activity, day) && !earned.has(day)) {
+        lastMiss = day;
+        break;
+      }
+    }
+  }
+
+  return earnedDays.filter((day) => day > lastMiss).length;
 }

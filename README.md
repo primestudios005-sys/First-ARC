@@ -76,3 +76,11 @@ Run `pnpm test`, `pnpm lint`, and `pnpm build`. To test the database on a dispos
 4. Select **Previous week**, **Next week**, and **This week**. Edit, complete, or archive a test activity and confirm saved check-ins still count for their recorded dates.
 
 Week uses the existing tables and needs no new migration. Planned totals are calculated from current activity dates, repeats, statuses, and goal links. The app has no past schedule or goal-link snapshots, so historical planned totals and goal attribution can change after edits. Deleting an activity still deletes its check-ins. Future fixed-day slots count as planned and are counted as missing only when their date arrives. Unrecorded flexible slots are included in the by-goal Not checked in count after the week ends. On the target card, Not checked in shows the number of target slots without an entry so far.
+
+## Test streaks
+
+- On Today, check in as Done or Partly done on an activity scheduled for today. The streak grows by at most one day. Skipped and unscheduled check-ins do not earn a streak day.
+- Unscheduled days leave the streak intact. A scheduled day without a qualifying check-in breaks it after the local day ends. A flexible weekly habit can earn a day when checked in inside its date range. It has no fixed missed days.
+- Change or undo a qualifying check-in and confirm the streak updates.
+
+Streaks use the device's local date and existing activity schedules and check-ins. No migration is required. Because schedule versions are not stored, changes to dates or repeat rules can change a streak calculated for past days. Archived or completed recurring plans do not create new misses, while their existing check-ins can still earn days if they match the schedule.

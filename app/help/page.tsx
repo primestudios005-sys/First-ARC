@@ -19,6 +19,7 @@ export default function HelpPage() {
           <p>Tap an activity to edit it. A habit with a weekly target appears each day as a reminder of that target.</p>
           <p>Choose Done, Partly done, or Skipped and save your check-in. Add a note if you want. For courses and videos, you can also record what you learned when you choose Done or Partly done.</p>
           <p>Use Checked in today to change or undo your entry. Done completes a task or marks a video watched. Undo reverses the change made by that check-in.</p>
+          <p>A streak grows when you mark at least one activity scheduled for that day Done or Partly done. Unscheduled days are rest days, and today has until midnight to count. A flexible weekly habit can earn a day when you check in, but it never creates a missed day by itself.</p>
           <Link href="/today" className="inline-flex min-h-11 items-center underline">Open today</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">

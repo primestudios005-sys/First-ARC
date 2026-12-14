@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { calendarDate } from "../today/schedule";
-import type { WeekActivity, WeekCheckIn, WeekGoal } from "./summary";
+import type { WeekActivity, WeekCheckIn, WeekGoal } from "../planning";
 
 type ActivityRow = Omit<WeekActivity, "createdDate"> & { created_at: string };
 
@@ -21,6 +21,32 @@ async function allRows<T>(
   }
 }
 
+export async function loadPlanningHistory(
+  client: SupabaseClient,
+  owner: string,
+  fromDate: string | null,
+  throughDate: string,
+  timeZone: string,
+  signal: AbortSignal,
+) {
+  const [rows, entries] = await Promise.all([
+    allRows<ActivityRow>((from, to) => client.from("activities")
+      .select("id,title,type,status,goal_id,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,created_at")
+      .eq("user_id", owner).order("id").range(from, to).abortSignal(signal).returns<ActivityRow[]>(), signal),
+    allRows<WeekCheckIn>((from, to) => {
+      const query = client.from("check_ins").select("activity_id,local_date,status")
+        .eq("user_id", owner).lte("local_date", throughDate);
+      const range = fromDate ? query.gte("local_date", fromDate) : query;
+      return range.order("local_date").order("activity_id").range(from, to).abortSignal(signal).returns<WeekCheckIn[]>();
+    }, signal),
+  ]);
+  const activities: WeekActivity[] = rows.map(({ created_at, ...activity }) => ({
+    ...activity,
+    createdDate: calendarDate(new Date(created_at), timeZone),
+  }));
+  return { activities, entries };
+}
+
 export async function loadWeek(
   client: SupabaseClient,
   owner: string,
@@ -29,19 +55,10 @@ export async function loadWeek(
   timeZone: string,
   signal: AbortSignal,
 ) {
-  const [rows, entries, goals] = await Promise.all([
-    allRows<ActivityRow>((from, to) => client.from("activities")
-      .select("id,title,type,status,goal_id,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,created_at")
-      .eq("user_id", owner).order("id").range(from, to).abortSignal(signal).returns<ActivityRow[]>(), signal),
-    allRows<WeekCheckIn>((from, to) => client.from("check_ins").select("activity_id,local_date,status")
-      .eq("user_id", owner).gte("local_date", monday).lte("local_date", sunday)
-      .order("local_date").order("activity_id").range(from, to).abortSignal(signal).returns<WeekCheckIn[]>(), signal),
+  const [history, goals] = await Promise.all([
+    loadPlanningHistory(client, owner, monday, sunday, timeZone, signal),
     allRows<WeekGoal>((from, to) => client.from("goals").select("id,title")
       .eq("user_id", owner).order("id").range(from, to).abortSignal(signal).returns<WeekGoal[]>(), signal),
   ]);
-  const activities: WeekActivity[] = rows.map(({ created_at, ...activity }) => ({
-    ...activity,
-    createdDate: calendarDate(new Date(created_at), timeZone),
-  }));
-  return { activities, entries, goals };
+  return { ...history, goals };
 }
