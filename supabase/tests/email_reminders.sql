@@ -150,7 +150,7 @@ update public.email_reminder_preferences set enabled = false
 update public.email_reminder_preferences set enabled = true, remind_at = '23:58'
   where user_id = '00000000-0000-4000-8000-000000000063';
 set local role service_role;
-do $
+do $$
 declare
   claim record;
 begin
@@ -158,14 +158,14 @@ begin
   if public.email_reminder_recipient(claim.delivery_id, claim.token, '2027-01-06 00:02+00') is distinct from 'off@example.test' then
     raise exception 'A reminder due just before midnight was lost';
   end if;
-end $;
+end $$;
 reset role;
-do $
+do $$
 begin
   if not exists (select 1 from public.email_reminder_deliveries
     where user_id = '00000000-0000-4000-8000-000000000063' and local_date = '2027-01-05') then
     raise exception 'A delayed reminder was keyed to the next local day';
   end if;
-end $;
+end $$;
 
 rollback;
