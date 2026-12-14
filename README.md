@@ -105,3 +105,59 @@ Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the database test on a dispo
 3. Use **Set aside** on a test activity. It moves to Archived in Activities and can be restored there. Review a saved check-in on Week to confirm the adjustment preserved it.
 
 No migration is needed. Rescheduling a habit sets a new start date and keeps the repeat rule. If needed, its end date extends to the first eligible day. Plan edits can change historical schedule estimates, while saved check-in dates and outcomes stay intact.
+
+## Set up email reminders
+
+In the Supabase project that the preview uses, open **SQL Editor → New query** and run the entire [Email reminders migration](supabase/migrations/20261214203000_email_reminders.sql) once.
+
+Open **Today → Email reminders** in the preview. Turn reminders on, choose a time, and save. Refresh to confirm the setting and time zone persist. Turn reminders off, save again, and refresh. Preview deployments save preferences and block email delivery. If preview and production use the same Supabase project, use a test account or turn reminders off after testing so the preference does not carry into production.
+
+Week and Today still use the device's time zone as before. Email reminders use the saved device time zone so scheduled delivery has a time zone even when the app is closed. When enabled, First Arc sends a general daily reminder to the verified sign-in address. It sends no goal titles, activity details, or notes. Delivery can occur during the two hours after the chosen time, with up to three attempts. A late reminder still belongs to its original local date, even if delivery crosses midnight. If the clock skips past that time during daylight saving, the first eligible run can send it.
+
+### Enable production delivery
+
+Set this up after the feature is deployed to production. The migration creates the tables and RPCs. It does not activate a scheduler.
+
+1. Apply the migration to the production Supabase project if it differs from the preview project.
+2. Verify a sending domain in [Resend](https://resend.com/docs/dashboard/domains/introduction) and create a sending API key. In Vercel, set `RESEND_API_KEY`, `EMAIL_REMINDER_FROM` (the verified sender), `EMAIL_REMINDER_APP_URL` (the HTTPS production origin), `SUPABASE_SERVICE_ROLE_KEY` (production project only), and `EMAIL_REMINDER_CRON_SECRET` (a long random value). Scope these to **Production**. Set `EMAIL_REMINDERS_ENABLED` to `true` for Production and redeploy so the server receives the variables.
+3. In the production Supabase project, enable [Cron](https://supabase.com/docs/guides/cron), [pg_net](https://supabase.com/docs/guides/database/extensions/pg_net), and pgcrypto. The example assumes pgcrypto is installed in the `extensions` schema. In **SQL Editor**, store the production origin and the same random secret in [Vault](https://supabase.com/docs/guides/database/vault):
+
+   ```sql
+   select vault.create_secret('https://YOUR-PRODUCTION-HOST', 'first_arc_reminder_origin');
+   select vault.create_secret('YOUR-RANDOM-SECRET', 'first_arc_reminder_signing_key');
+   ```
+
+4. In the same project, run the following SQL once. It sends a short-lived signature instead of putting the signing secret in the queued HTTP headers.
+
+   ```sql
+   select cron.schedule(
+     'first-arc-email-reminders',
+     '*/5 * * * *',
+     $job$
+     with settings as (
+       select
+         (select decrypted_secret from vault.decrypted_secrets where name = 'first_arc_reminder_origin') as origin,
+         (select decrypted_secret from vault.decrypted_secrets where name = 'first_arc_reminder_signing_key') as secret,
+         floor(extract(epoch from now()))::bigint::text as ts
+     )
+     select net.http_post(
+       url := rtrim(origin, '/') || '/api/email-reminders',
+       headers := jsonb_build_object(
+         'Content-Type', 'application/json',
+         'x-reminder-timestamp', ts,
+         'x-reminder-signature', encode(extensions.hmac('first-arc-email-reminders:' || ts, secret, 'sha256'), 'hex')
+       ),
+       body := '{}'::jsonb,
+       timeout_milliseconds := 55000
+     )
+     from settings
+     where origin is not null and secret is not null;
+     $job$
+   );
+   ```
+
+5. Opt in from a production test account, choose an upcoming local time, and check that a single email arrives. Turn it off and save when you finish. The worker checks opt-in and the verified address again before sending, then records delivery. Retries reuse the same [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys).
+
+To stop the scheduler, run `select cron.unschedule('first-arc-email-reminders');` and disable `EMAIL_REMINDERS_ENABLED` in Vercel before redeploying.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the rollback-only database test against a disposable database with the migration applied: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/email_reminders.sql`. The automated tests use a fake email provider.

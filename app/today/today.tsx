@@ -154,7 +154,10 @@ export default function Today() {
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-semibold">Today</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-3xl font-semibold">Today</h1>
+        {userId && <Link className="inline-flex min-h-11 items-center text-sm text-silver underline underline-offset-4" href="/reminders">Email reminders</Link>}
+      </div>
       <details className={`mb-5 ${panel} py-2`}>
         <summary className="min-h-11 cursor-pointer py-2.5">Help with today <span aria-hidden="true">?</span></summary>
         <div className="space-y-2 pb-2 text-silver">

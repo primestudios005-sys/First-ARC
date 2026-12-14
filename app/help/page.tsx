@@ -42,6 +42,11 @@ export default function HelpPage() {
           <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Email reminders</h2>
+          <p>Turn on a daily email to your sign-in address and choose a local time. First Arc saves your time zone with your preferences. To stop reminders, clear the checkbox and save.</p>
+          <Link href="/reminders" className="inline-flex min-h-11 items-center underline">Open email reminders</Link>
+        </section>
       </div>
     </PlannerPage>
   );

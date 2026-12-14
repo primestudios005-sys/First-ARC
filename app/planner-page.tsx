@@ -11,7 +11,7 @@ const links = [
 ] as const;
 
 export default function PlannerPage({ current, children }: {
-  current: (typeof links)[number]["href"];
+  current?: (typeof links)[number]["href"];
   children: ReactNode;
 }) {
   return (
