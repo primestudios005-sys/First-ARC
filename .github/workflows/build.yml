@@ -1,0 +1,16 @@
+name: Production build
+on:
+  push:
+    branches: [codex/email-sign-in]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@11.25.0 install --no-frozen-lockfile
+      - run: npx --yes pnpm@11.25.0 build
