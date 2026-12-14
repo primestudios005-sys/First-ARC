@@ -220,7 +220,7 @@ export default function Goals() {
           onClick={() => setEditor("new")}>Add goal</button>
       </div>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5"><span aria-hidden="true">? </span>Help with goals</summary>
+        <summary className="min-h-11 cursor-pointer py-2.5">Help with goals <span aria-hidden="true">?</span></summary>
         <p className="pb-2 text-silver">Add a goal, then list smaller steps as milestones. Check off each milestone as you go.
           Complete a finished goal or archive one you want to set aside. Find it again using the filters.</p>
       </details>
