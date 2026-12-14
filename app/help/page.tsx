@@ -33,6 +33,12 @@ export default function HelpPage() {
           <p>For a video, paste the link, open it from its card, and mark it watched when you finish. Use the filters to find completed and archived activities.</p>
           <Link href="/activities" className="inline-flex min-h-11 items-center underline">Open activities</Link>
         </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Week</h2>
+          <p>See planned activities and separate counts for Done, Partly done, Skipped, and Not checked in. Compare Monday to Sunday by day, or look at each goal and activities with no goal.</p>
+          <p>Flexible habits have weekly targets instead of fixed days. Use Previous week to look back and This week to return. Earlier planned totals are estimates based on your current schedules, while check-ins keep their recorded dates and outcomes.</p>
+          <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
+        </section>
       </div>
     </PlannerPage>
   );

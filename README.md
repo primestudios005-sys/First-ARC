@@ -1,6 +1,6 @@
 # First Arc
 
-First Arc currently supports email sign-in, goals, milestones, activities, Today, and check-ins. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
+First Arc currently supports email sign-in, goals, milestones, activities, Today, check-ins, and Week. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
 
 ## Set up Supabase
 
@@ -67,3 +67,12 @@ In the Supabase project used by the app, open **SQL Editor → New query**. Afte
 3. Try **Skipped** on a habit and **Done** on a course. Both should remain active in Activities. Check the notes while signed in as the owner and confirm they are absent in a second account.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm build`. To test the database on a disposable project with all migrations applied, run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/check_ins.sql`. The test rolls back its fixtures.
+
+## Test Week
+
+1. Open **Week** from the bottom navigation. Check that the days run from Monday to Sunday in your device's time zone.
+2. Plan a task under a goal and a standalone habit. Record Done, Partly done, and Skipped check-ins on Today and verify that Week keeps those outcomes separate under **By day** and **By goal**, including **No goal**.
+3. Add a three-times-per-week habit. Check that it adds one weekly target of three and adds no planned day slots. A recorded check-in still counts on the date you recorded it.
+4. Select **Previous week**, **Next week**, and **This week**. Edit, complete, or archive a test activity and confirm saved check-ins still count for their recorded dates.
+
+Week uses the existing tables and needs no new migration. Planned totals are calculated from current activity dates, repeats, statuses, and goal links. The app has no past schedule or goal-link snapshots, so historical planned totals and goal attribution can change after edits. Deleting an activity still deletes its check-ins. Future fixed-day slots count as planned and are counted as missing only when their date arrives. Unrecorded flexible slots are included in the by-goal Not checked in count after the week ends. On the target card, Not checked in shows the number of target slots without an entry so far.

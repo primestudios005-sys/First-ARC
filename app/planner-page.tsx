@@ -6,6 +6,7 @@ const links = [
   { title: "Today", href: "/today" },
   { title: "Goals", href: "/goals" },
   { title: "Activities", href: "/activities" },
+  { title: "Week", href: "/week" },
   { title: "Help", href: "/help" },
 ] as const;
 
@@ -26,7 +27,7 @@ export default function PlannerPage({ current, children }: {
         <div className="mx-auto flex max-w-2xl">
           {links.map(({ title, href }) => (
             <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
-              className="flex min-h-14 flex-1 items-center justify-center border-t-2 border-transparent px-2 text-silver aria-[current=page]:border-crimson aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+              className="flex min-h-14 flex-1 items-center justify-center border-t-2 border-transparent px-1 text-xs text-silver sm:text-base aria-[current=page]:border-crimson aria-[current=page]:font-semibold aria-[current=page]:text-ink">
               {title}
             </Link>
           ))}
