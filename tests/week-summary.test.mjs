@@ -1,7 +1,7 @@
 import { deepEqual, equal } from "node:assert/strict";
 import { test } from "node:test";
 import { calendarDate } from "../app/today/schedule.ts";
-import { addDays, mondayOf, summarizeWeek } from "../app/week/summary.ts";
+import { addDays, mondayOf, summarizeWeek } from "../app/planning.ts";
 
 const monday = "2027-01-04";
 const tuesday = "2027-01-05";

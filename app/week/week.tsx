@@ -6,7 +6,7 @@ import { button, panel, primary } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
 import { useLocalDate } from "../use-local-date";
 import { loadWeek } from "./load-week";
-import { addDays, mondayOf, summarizeWeek, type Totals } from "./summary";
+import { addDays, mondayOf, summarizeWeek, type Totals } from "../planning";
 
 const dateRange = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", dateStyle: "medium" });
 const dayLabel = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });

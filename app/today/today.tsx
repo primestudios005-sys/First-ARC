@@ -10,6 +10,7 @@ import { browserDate, useLocalDate } from "../use-local-date";
 import { describeTodayError, loadToday, type TodayActivity } from "./load-today";
 import { loadCheckIns, splitCheckedIn, type CheckIn, type CheckInInput } from "./check-ins";
 import CheckInControls from "./check-in-controls";
+import Streak from "./streak";
 
 function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLate?: number }) {
   const weeklyTarget = activity.type === "habit" && activity.repeat_mode === "weekly" ? activity.times_per_week : null;
@@ -114,6 +115,7 @@ export default function Today() {
           <p>Tap an activity to edit it, or choose Done, Partly done, or Skipped to check in. Saved check-ins stay visible here today.</p>
         </div>
       </details>
+      {client && userId && today && <Streak key={`${userId}:${today}`} client={client} owner={userId} today={today} revision={revision} />}
       {notice && <p role="status" className="mb-4">{notice}</p>}
       {client === null || userId === null ? (
         <section className={panel}>
