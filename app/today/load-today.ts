@@ -12,7 +12,7 @@ const columns = "id,title,type,status,start_date,end_date,due_date,repeat_mode,w
 const pageSize = 200;
 const goalBatchSize = 100;
 
-export function describeTodayError(error: unknown, resource: "activities" | "goals") {
+export function describeTodayError(error: unknown, resource: "activities" | "goals" | "check_ins") {
   const response = error && typeof error === "object" ? error as { code?: unknown; message?: unknown } : {};
   const code = typeof response.code === "string" && /^(?:[\dA-Z]{5}|PGRST\d{3})$/.test(response.code)
     ? response.code : undefined;
@@ -29,7 +29,9 @@ export function describeTodayError(error: unknown, resource: "activities" | "goa
   } else if (code === "PGRST205" || code === "42P01") {
     reason = resource === "activities"
       ? "This Supabase project cannot find the Activities table. Check that the Activities migration was applied to the preview database."
-      : "This Supabase project cannot find the Goals table.";
+      : resource === "check_ins"
+        ? "The Check-ins table is missing. Apply the Check-ins migration and try again."
+        : "This Supabase project cannot find the Goals table.";
   } else if (["42703", "PGRST200", "PGRST204"].includes(code ?? "")) {
     reason = "The database setup does not match this preview.";
   } else if (["22007", "22008", "22P02"].includes(code ?? "")) {
@@ -48,6 +50,7 @@ export async function loadToday(
   owner: string,
   date: string,
   signal: AbortSignal,
+  checkedIds: string[] = [],
 ) {
   const rows: ActivityRow[] = [];
   for (let offset = 0; ; offset += pageSize) {
@@ -60,6 +63,19 @@ export async function loadToday(
     if (error) throw error;
     rows.push(...data);
     if (data.length < pageSize) break;
+  }
+
+  // Done tasks and manually changed activities can fall out of the active query.
+  const activeIds = new Set(rows.map((row) => row.id));
+  const missingIds = checkedIds.filter((id) => !activeIds.has(id));
+  for (let offset = 0; offset < missingIds.length; offset += goalBatchSize) {
+    signal.throwIfAborted();
+    const { data, error } = await client.from("activities").select(columns)
+      .eq("user_id", owner).in("id", missingIds.slice(offset, offset + goalBatchSize))
+      .abortSignal(signal).returns<ActivityRow[]>();
+    signal.throwIfAborted();
+    if (error) throw error;
+    rows.push(...data);
   }
 
   const goalIds = Array.from(new Set(rows.map((row) => row.goal_id).filter((id): id is string => id !== null)));

@@ -1,6 +1,6 @@
 # First Arc
 
-First Arc currently supports email sign-in, goals, milestones, activities, and Today. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
+First Arc currently supports email sign-in, goals, milestones, activities, Today, and check-ins. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
 
 ## Set up Supabase
 
@@ -55,3 +55,15 @@ Run `pnpm lint` and `pnpm build`. To run the database test on a disposable datab
 4. Sign in as a second user. Confirm the first user’s activities are absent and a link copied from the first account does not open its editor.
 
 Today uses the time zone of the device and the existing Activities migration. Run the schedule tests with `pnpm test` using Node.js 24.
+
+## Set up check-ins
+
+In the Supabase project used by the app, open **SQL Editor → New query**. After the Goals and Activities migrations, paste the entire [Check-ins migration](supabase/migrations/20261214170000_check_ins.sql) and click **Run** once.
+
+## Test check-ins
+
+1. On Today, choose **Done** for a task, add a note, and save. It should move to **Checked in today** and show as completed in Activities. Refresh, then undo and verify the task returns to its own Today section.
+2. Mark a video **Partly done**, record what you learned, and change the same entry to **Done**. Verify it is watched in Activities. Undo and verify the watched flag is reversed.
+3. Try **Skipped** on a habit and **Done** on a course. Both should remain active in Activities. Check the notes while signed in as the owner and confirm they are absent in a second account.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm build`. To test the database on a disposable project with all migrations applied, run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/check_ins.sql`. The test rolls back its fixtures.
