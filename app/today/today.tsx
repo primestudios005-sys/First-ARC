@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { button, panel, primary, types } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
-import { scheduleForToday } from "./schedule";
+import { calendarDate, scheduleForToday } from "./schedule";
+import { addDays, recentMissedHabitDays, type PlanChange, type WeekCheckIn } from "../planning";
 import { browserDate, useLocalDate } from "../use-local-date";
 
 import { describeTodayError, loadToday, type TodayActivity } from "./load-today";
 import { loadCheckIns, splitCheckedIn, type CheckIn, type CheckInInput } from "./check-ins";
 import CheckInControls from "./check-in-controls";
 import Streak from "./streak";
+import AdjustPlan, { type Adjustment } from "./adjust-plan";
+import { loadRecentOutcomes, savePlanChange } from "./plan-adjustments";
 
 function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLate?: number }) {
   const weeklyTarget = activity.type === "habit" && activity.repeat_mode === "weekly" ? activity.times_per_week : null;
@@ -38,7 +41,7 @@ export default function Today() {
   const client = useSupabase();
   const [userId, setUserId] = useState<string | null>();
   const today = useLocalDate();
-  const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[]; entries: CheckIn[]; missingGoals: boolean }>();
+  const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[]; entries: CheckIn[]; recent: WeekCheckIn[] | null; missingGoals: boolean }>();
   const [failure, setFailure] = useState<{ owner: string; date: string; reason: string }>();
   const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState("");
@@ -61,7 +64,16 @@ export default function Today() {
       const { activities, goalError } = await loadToday(client, owner, date, controller.signal, entries.map((entry) => entry.activity_id));
       if (controller.signal.aborted) return;
       if (goalError) console.error("[First Arc] Today goal lookup failed", describeTodayError(goalError, "goals"));
-      setResult({ owner, date, entries, activities, missingGoals: !!goalError });
+      const hasFixedHabits = activities.some((activity) => activity.type === "habit"
+        && activity.status === "active" && activity.repeat_mode !== "weekly");
+      const recent = hasFixedHabits
+        ? await loadRecentOutcomes(client, owner, addDays(date, -7), date, controller.signal).catch((error: unknown) => {
+            if (!controller.signal.aborted) console.error("[First Arc] Recent check-ins could not load", describeTodayError(error, "check_ins"));
+            return null;
+          })
+        : null;
+      if (controller.signal.aborted) return;
+      setResult({ owner, date, entries, activities, recent, missingGoals: !!goalError });
       setFailure(undefined);
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return;
@@ -76,6 +88,41 @@ export default function Today() {
   const reason = failure && failure.owner === userId && failure.date === today ? failure.reason : null;
   const groups = current ? splitCheckedIn(current.activities, current.entries) : null;
   const schedule = groups && today ? scheduleForToday(groups.scheduled, today) : null;
+
+  const adjustments = new Map<string, Adjustment>();
+  if (schedule) {
+    for (const { activity, daysLate } of schedule.overdue) {
+      adjustments.set(activity.id, { activity, message: daysLate === 1 ? "Due yesterday" : `Due ${daysLate} days ago` });
+    }
+  }
+  if (today && groups && current?.recent) {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const habits = groups.scheduled.filter((activity) => activity.type === "habit"
+      && activity.status === "active" && activity.repeat_mode !== "weekly" && !adjustments.has(activity.id));
+    const missed = recentMissedHabitDays(today, habits.map((activity) => ({
+      ...activity, createdDate: calendarDate(new Date(activity.created_at), timeZone),
+    })), current.recent);
+    const format = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", month: "short", day: "numeric" });
+    for (const activity of habits) {
+      const date = missed.get(activity.id);
+      if (date) adjustments.set(activity.id, {
+        activity, message: `No Done or Partly done check-in for ${format.format(new Date(date + "T00:00:00Z"))}`,
+      });
+    }
+  }
+
+  async function changePlan(activity: TodayActivity, change: PlanChange, message: string) {
+    if (!client || !userId || !today || browserDate() !== today) return false;
+    try {
+      await savePlanChange(client, userId, activity, change);
+      setRevision((value) => value + 1);
+      setNotice(message);
+      return true;
+    } catch (error) {
+      console.error("[First Arc] Plan adjustment failed", describeTodayError(error, "activities"));
+      return false;
+    }
+  }
 
   async function saveCheckIn(activityId: string, value: CheckInInput | null) {
     if (!client || !userId || !today || browserDate() !== today) return false;
@@ -113,10 +160,13 @@ export default function Today() {
         <div className="space-y-2 pb-2 text-silver">
           <p>Overdue shows active activities with a deadline that has passed. Due today shows activities and habits scheduled for today.</p>
           <p>Tap an activity to edit it, or choose Done, Partly done, or Skipped to check in. Saved check-ins stay visible here today.</p>
+          <p>When an activity is overdue or a recent habit day was missed, you can open Want to adjust your plan? to choose a new date, reduce repeats, or set it aside.</p>
         </div>
       </details>
       {client && userId && today && <Streak key={`${userId}:${today}`} client={client} owner={userId} today={today} revision={revision} />}
       {notice && <p role="status" className="mb-4">{notice}</p>}
+      {!!adjustments.size && today && !reason &&
+        <AdjustPlan key={`${userId}:${today}`} items={[...adjustments.values()]} today={today} save={changePlan} />}
       {client === null || userId === null ? (
         <section className={panel}>
           <p className="mb-4">Sign in to see what’s on your plan today.</p>

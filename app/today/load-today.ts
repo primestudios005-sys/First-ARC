@@ -4,11 +4,11 @@ import type { Activity } from "../activities/activity-form";
 type ActivityRow = Pick<Activity,
   "id" | "title" | "type" | "status" | "start_date" | "end_date" | "due_date" |
   "repeat_mode" | "weekdays" | "times_per_week" | "watched" | "goal_id"
->;
+> & { created_at: string };
 
 export type TodayActivity = ActivityRow & { goalTitle: string | null };
 
-const columns = "id,title,type,status,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,watched,goal_id";
+const columns = "id,title,type,status,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,watched,goal_id,created_at";
 const pageSize = 200;
 const goalBatchSize = 100;
 
