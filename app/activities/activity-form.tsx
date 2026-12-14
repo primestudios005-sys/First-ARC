@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export const types = { task: "Task", habit: "Habit", course: "Course", video: "Video" } as const;
 export const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -38,7 +38,7 @@ function localToday() {
 }
 
 export function webUrl(value: string) {
-  if (!/^https?:\/\//i.test(value) || /[\s\\]/.test(value)) return null;
+  if (!/^https?:\/\/[^/?#]/i.test(value) || /[\s\\]/.test(value)) return null;
   try {
     const url = new URL(value);
     return url.hostname ? url.href : null;
@@ -57,6 +57,11 @@ export default function ActivityForm({ activity, goals, busy, onCancel, onSave }
   const [type, setType] = useState<ActivityType>(activity?.type ?? "task");
   const [repeat, setRepeat] = useState<NonNullable<ActivityFields["repeat_mode"]>>(activity?.repeat_mode ?? "daily");
   const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,7 +98,7 @@ export default function ActivityForm({ activity, goals, busy, onCancel, onSave }
 
   return (
     <form className={`${panel} space-y-4`} onSubmit={submit}>
-      <h2 className="text-xl font-semibold">{activity ? "Edit activity" : "New activity"}</h2>
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">{activity ? "Edit activity" : "New activity"}</h2>
       <fieldset disabled={busy} className="min-w-0 space-y-4">
         <label className="block space-y-1">Title
           <input name="title" className={field} maxLength={120} required defaultValue={activity?.title} />

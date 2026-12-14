@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { getClient } from "../supabase";
+import { useSupabase } from "../supabase";
 
 type Status = "active" | "completed" | "archived";
 type Milestone = { id: string; title: string; completed: boolean; created_at: string };
@@ -110,7 +110,7 @@ function Milestones({ goal, busy, add, toggle, remove }: {
 }
 
 export default function Goals() {
-  const [client, setClient] = useState<ReturnType<typeof getClient>>(null);
+  const client = useSupabase();
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loadedOwner, setLoadedOwner] = useState<string>();
@@ -124,15 +124,10 @@ export default function Goals() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const supabase = getClient();
-    setClient(supabase);
-    if (!supabase) {
-      setUserId(null);
-      return;
-    }
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    if (!client) return;
+    const { data } = client.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [client]);
 
   useEffect(() => {
     if (!client || !userId) return;
@@ -180,7 +175,7 @@ export default function Goals() {
     }
   }
 
-  if (userId === undefined) return <p role="status">Loading goals…</p>;
+  if (client === undefined || (client && userId === undefined)) return <p role="status">Loading goals…</p>;
   if (!client || !userId) {
     return <div className={panel}><h1 className="text-2xl font-semibold">Goals</h1>
       <p className="my-4">Sign in to see or create your goals.</p>

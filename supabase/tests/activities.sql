@@ -17,7 +17,7 @@ select set_config('first_arc.test_activity', id::text, true) from public.activit
 do $$
 begin
   begin
-    insert into public.activities (title, type, start_date) values ('   ', 'task', '2027-01-04');
+    insert into public.activities (title, type, start_date) values (chr(9), 'task', '2027-01-04');
     raise exception 'Blank title was accepted';
   exception when check_violation then null;
   end;

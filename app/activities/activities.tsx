@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getClient } from "../supabase";
+import { useSupabase } from "../supabase";
 import ActivityForm, {
   button, days, field, panel, primary, statuses, types, webUrl,
   type Activity, type ActivityFields, type ActivityType, type GoalOption, type Status,
@@ -24,7 +24,8 @@ function habitSchedule(activity: Activity) {
 }
 
 export default function Activities() {
-  const [session, setSession] = useState<{ client: NonNullable<ReturnType<typeof getClient>>; id: string } | null>();
+  const supabase = useSupabase();
+  const [session, setSession] = useState<{ client: NonNullable<ReturnType<typeof useSupabase>>; id: string } | null>();
   const [data, setData] = useState<{ owner: string; activities: Activity[]; goals: GoalOption[] }>();
   const [status, setStatus] = useState<Status>("active");
   const [type, setType] = useState<ActivityType | "all">("all");
@@ -38,7 +39,7 @@ export default function Activities() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    const client = getClient();
+    const client = supabase;
     if (!client) return;
     const { data } = client.auth.onAuthStateChange((_event, nextSession) => {
       setSession((current) => {
@@ -48,7 +49,7 @@ export default function Activities() {
       });
     });
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     if (!session) return;
@@ -72,8 +73,7 @@ export default function Activities() {
     return () => controller.abort();
   }, [session, revision]);
 
-  const configured = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!configured || session === null) {
+  if (supabase === null || session === null) {
     return <section className={panel}>
       <h1 className="text-2xl font-semibold">Activities</h1>
       <p className="my-4">Sign in to plan and manage your activities.</p>

@@ -7,7 +7,7 @@ create table public.activities (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   goal_id uuid,
-  title text not null check (char_length(btrim(title)) between 1 and 120),
+  title text not null check (char_length(btrim(title)) between 1 and 120 and title ~ '[^[:space:]]'),
   type text not null check (type in ('task', 'habit', 'course', 'video')),
   notes text,
   start_date date not null,
