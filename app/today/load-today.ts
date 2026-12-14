@@ -26,7 +26,11 @@ export function describeTodayError(error: unknown, resource: "activities" | "goa
   let reason: string;
   if (code === "42501" || code === "PGRST301" || code === "PGRST303") {
     reason = "Access was denied. Sign out and sign in again.";
-  } else if (["42P01", "42703", "PGRST200", "PGRST204", "PGRST205"].includes(code ?? "")) {
+  } else if (code === "PGRST205" || code === "42P01") {
+    reason = resource === "activities"
+      ? "This Supabase project cannot find the Activities table. Check that the Activities migration was applied to the preview database."
+      : "This Supabase project cannot find the Goals table.";
+  } else if (["42703", "PGRST200", "PGRST204"].includes(code ?? "")) {
     reason = "The database setup does not match this preview.";
   } else if (["22007", "22008", "22P02"].includes(code ?? "")) {
     reason = "The database rejected the date or filter.";

@@ -65,3 +65,16 @@ test("Today forwards the real activity error and formats a safe diagnostic", asy
     return true;
   });
 });
+
+test("a 404 for the plain Activities table identifies a database setup problem", async () => {
+  const client = makeClient(async () => Response.json({
+    code: "PGRST205", message: "Could not find the table 'public.activities' in the schema cache",
+  }, { status: 404 }));
+  await rejects(loadToday(client, owner, date, new AbortController().signal), (error) => {
+    const diagnostic = describeTodayError(error, "activities");
+    equal(diagnostic.code, "PGRST205");
+    match(diagnostic.reason, /cannot find the Activities table/);
+    match(diagnostic.reason, /migration/);
+    return true;
+  });
+});
