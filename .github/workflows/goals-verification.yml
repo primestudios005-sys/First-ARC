@@ -1,0 +1,94 @@
+name: Goals verification
+on:
+  push:
+    branches: [codex/email-sign-in]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@11.25.0 install --no-frozen-lockfile
+      - run: npx --yes pnpm@11.25.0 build
+  database:
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migration and verify access
+        env:
+          DB_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          {
+            cat <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          grant usage on schema auth to authenticated;
+          create table auth.users (id uuid primary key);
+          create function auth.uid() returns uuid language sql stable
+            as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+          insert into auth.users values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002');
+          SQL
+            cat supabase/migrations/20261214150000_goals.sql
+            cat <<'SQL'
+          set role authenticated;
+          select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', false);
+          insert into public.goals (title, reason, target_date) values ('Portfolio', 'Apply for jobs', '2027-01-11') returning id;
+          insert into public.milestones (goal_id, title) select id, 'Draft' from public.goals;
+          update public.goals set status = 'completed';
+          update public.milestones set completed = true;
+          do $$
+          begin
+            if not exists (select 1 from public.goals where status = 'completed')
+              or not exists (select 1 from public.milestones where completed) then
+              raise exception 'Owner could not update a goal and milestone';
+            end if;
+          end $$;
+          reset role;
+          select id as goal_id from public.goals \gset
+          set role authenticated;
+          select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+          select set_config('first_arc.test_goal', :'goal_id', false);
+          do $$
+          begin
+            if exists (select 1 from public.goals) or exists (select 1 from public.milestones) then
+              raise exception 'Another user can read private rows';
+            end if;
+            delete from public.goals;
+            if found then raise exception 'Another user can delete a goal'; end if;
+            begin
+              insert into public.milestones (goal_id, title)
+                values (current_setting('first_arc.test_goal')::uuid, 'Other user');
+              raise exception 'Another user can add a milestone';
+            exception when insufficient_privilege then null;
+            end;
+          end $$;
+          select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', false);
+          delete from public.goals;
+          reset role;
+          do $$
+          begin
+            if exists (select 1 from public.goals) or exists (select 1 from public.milestones) then
+              raise exception 'Owner deletion did not remove the goal and milestones';
+            end if;
+            if has_table_privilege('anon', 'public.goals', 'select')
+              or has_table_privilege('anon', 'public.milestones', 'select') then
+              raise exception 'Anonymous users have read grants';
+            end if;
+          end $$;
+          SQL
+          } | docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1
