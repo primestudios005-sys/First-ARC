@@ -38,6 +38,7 @@ export default function HelpPage() {
           <h2 className="text-xl font-semibold">Week</h2>
           <p>See planned activities and separate counts for Done, Partly done, Skipped, and Not checked in. Compare Monday to Sunday by day, or look at each goal and activities with no goal.</p>
           <p>Flexible habits have weekly targets instead of fixed days. Use Previous week to look back and This week to return. Earlier planned totals are estimates based on your current schedules, while check-ins keep their recorded dates and outcomes.</p>
+          <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
       </div>

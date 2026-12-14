@@ -6,6 +6,7 @@ import { button, panel, primary } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
 import { useLocalDate } from "../use-local-date";
 import { loadWeek } from "./load-week";
+import WeeklyReview from "./weekly-review";
 import { addDays, mondayOf, summarizeWeek, type Totals } from "../planning";
 
 const dateRange = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", dateStyle: "medium" });
@@ -104,6 +105,7 @@ export default function Week() {
           <p className="mb-5 text-sm text-silver">
             Planned totals use your current schedules and goal links. Earlier weeks are estimates. Saved check-ins keep their recorded dates and outcomes.
           </p>
+          {client && <WeeklyReview key={`${owner}:${monday}`} client={client} owner={owner} monday={monday} />}
           {current?.data === null ? (
             <div className={panel}>
               <p role="alert">Could not load Week. Check your connection and that the Check-ins migration is applied.</p>

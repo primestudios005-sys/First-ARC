@@ -84,3 +84,16 @@ Week uses the existing tables and needs no new migration. Planned totals are cal
 - Change or undo a qualifying check-in and confirm the streak updates.
 
 Streaks use the device's local date and existing activity schedules and check-ins. No migration is required. Because schedule versions are not stored, changes to dates or repeat rules can change a streak calculated for past days. Archived or completed recurring plans do not create new misses, while their existing check-ins can still earn days if they match the schedule.
+
+## Set up Weekly Review
+
+In the Supabase project used by the app, open **SQL Editor → New query**. Paste the entire [Weekly Review migration](supabase/migrations/20261214193000_weekly_reviews.sql) and click **Run** once.
+
+## Test Weekly Review
+
+1. Sign in, open **Week**, and find **Weekly review**. Answer any of the three prompts and choose **Save review**.
+2. Refresh to check that the answers persist. Change an answer, save again, and check that the updated answer persists.
+3. Open **Previous week** and save a different review. Return to **This week** and confirm that your original answers are still there.
+4. Sign in as a second user and verify that the first user's review does not appear.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the database test on a disposable database after applying the migration with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/weekly_reviews.sql`. The test rolls back its fixtures.
