@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
-    "test": "node --experimental-strip-types --test tests/today-schedule.test.mjs"
+    "test": "node --experimental-strip-types --test tests/today-*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.100.0",

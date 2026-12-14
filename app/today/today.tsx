@@ -2,17 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { button, panel, primary, types, type Activity } from "../activities/activity-form";
+import { button, panel, primary, types } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
 import { calendarDate, scheduleForToday } from "./schedule";
 
-type TodayActivity = Pick<Activity,
-  "id" | "title" | "type" | "status" | "start_date" | "end_date" | "due_date" |
-  "repeat_mode" | "weekdays" | "times_per_week" | "watched"
-> & { goal: { title: string } | null };
-
-const columns = "id,title,type,status,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,watched,goal:goals!activities_goal_owner_fk(title)";
-const pageSize = 200;
+import { describeTodayError, loadToday, type TodayActivity } from "./load-today";
 
 function subscribeToDate(refresh: () => void) {
   const interval = window.setInterval(refresh, 15_000);
@@ -34,7 +28,7 @@ function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLat
       className={`${panel} block min-h-14 hover:border-silver/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-silver`}>
       <span className="block font-semibold [overflow-wrap:anywhere]">{activity.title}</span>
       <span className="mt-1 block text-sm text-silver [overflow-wrap:anywhere]">
-        {types[activity.type]}{activity.goal ? ` · ${activity.goal.title}` : ""}
+        {types[activity.type]}{activity.goalTitle ? ` · ${activity.goalTitle}` : ""}
       </span>
       {daysLate !== undefined ? (
         <span className="mt-2 block border-l-2 border-crimson pl-2 text-sm text-ink">
@@ -53,8 +47,8 @@ export default function Today() {
   const client = useSupabase();
   const [userId, setUserId] = useState<string | null>();
   const today = useSyncExternalStore<string | null>(subscribeToDate, browserDate, () => null);
-  const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[] }>();
-  const [failed, setFailed] = useState(false);
+  const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[]; missingGoals: boolean }>();
+  const [failure, setFailure] = useState<{ owner: string; date: string; reason: string }>();
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -69,34 +63,23 @@ export default function Today() {
     const date = today;
     const controller = new AbortController();
 
-    async function load() {
-      if (!client) return;
-      const activities: TodayActivity[] = [];
-
-      for (let offset = 0; !controller.signal.aborted; offset += pageSize) {
-        const { data, error } = await client.from("activities").select(columns)
-          .eq("user_id", owner).eq("status", "active").lte("start_date", date)
-          .order("id").range(offset, offset + pageSize - 1).abortSignal(controller.signal)
-          .returns<TodayActivity[]>();
-        if (controller.signal.aborted) return;
-        if (error) throw error;
-        activities.push(...data);
-        if (data.length < pageSize) break;
-      }
-
-      if (!controller.signal.aborted) {
-        setResult({ owner, date, activities });
-        setFailed(false);
-      }
-    }
-
-    void load().catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
+    void loadToday(client, owner, date, controller.signal).then(({ activities, goalError }) => {
+      if (controller.signal.aborted) return;
+      if (goalError) console.error("[First Arc] Today goal lookup failed", describeTodayError(goalError, "goals"));
+      setResult({ owner, date, activities, missingGoals: !!goalError });
+      setFailure(undefined);
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return;
+      const diagnostic = describeTodayError(error, "activities");
+      console.error("[First Arc] Today activity request failed", diagnostic);
+      setFailure({ owner, date, reason: diagnostic.reason });
     });
     return () => controller.abort();
   }, [client, userId, today, revision]);
 
-  const activities = result && result.owner === userId && result.date === today ? result.activities : null;
+  const current = result && result.owner === userId && result.date === today ? result : null;
+  const reason = failure && failure.owner === userId && failure.date === today ? failure.reason : null;
+  const activities = current?.activities;
   const schedule = activities && today ? scheduleForToday(activities, today) : null;
 
   return (
@@ -114,11 +97,11 @@ export default function Today() {
           <p className="mb-4">Sign in to see what’s on your plan today.</p>
           <Link className={primary} href="/">Go to sign-in</Link>
         </section>
-      ) : failed ? (
+      ) : reason ? (
         <div className={panel}>
-          <p role="alert">Could not load Today. Check your connection and try again.</p>
+          <p role="alert">Could not load Today. {reason}</p>
           <button className={`mt-3 ${button}`} onClick={() => {
-            setFailed(false);
+            setFailure(undefined);
             setRevision((value) => value + 1);
           }}>Try again</button>
         </div>
@@ -128,6 +111,7 @@ export default function Today() {
         <p className={panel}>You’re all set for today. When an activity is due, it will appear here.</p>
       ) : (
         <div className="space-y-7">
+          {current?.missingGoals && <p role="status" className="text-silver">Goal names could not be loaded. Your activities are still shown.</p>}
           {schedule.overdue.length > 0 && (
             <section aria-labelledby="overdue-heading">
               <h2 id="overdue-heading" className="text-xl font-semibold">Overdue</h2>
