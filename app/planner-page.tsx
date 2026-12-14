@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const links = [
+  { title: "Today", href: "/today" },
   { title: "Goals", href: "/goals" },
   { title: "Activities", href: "/activities" },
   { title: "Help", href: "/help" },

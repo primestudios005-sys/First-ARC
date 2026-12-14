@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSupabase } from "./supabase";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -9,6 +10,7 @@ const buttonClass = "w-full rounded-sm bg-crimson px-4 py-3 font-semibold text-i
 
 export default function SignIn() {
   const client = useSupabase();
+  const router = useRouter();
   const [ready, setReady] = useState(false);
   const [signedInEmail, setSignedInEmail] = useState("");
   const [email, setEmail] = useState("");
@@ -38,6 +40,7 @@ export default function SignIn() {
           email: sentTo, token: token.trim(), type: "email",
         });
         if (error) setError("That code could not be verified. Check it or request a new code.");
+        else router.replace("/today");
       } else {
         const address = email.trim();
         const { error } = await client.auth.signInWithOtp({ email: address });
@@ -86,7 +89,7 @@ export default function SignIn() {
       {signedInEmail ? (
         <>
           <p className="mt-3 break-words text-silver">{signedInEmail}</p>
-          <Link className={`mt-6 block text-center ${buttonClass}`} href="/goals">Open goals</Link>
+          <Link className={`mt-6 block text-center ${buttonClass}`} href="/today">Open today</Link>
           <button className="mt-3 min-h-11 w-full rounded-sm border border-silver/30" onClick={signOut} disabled={pending}>
             {pending ? "Signing out…" : "Sign out"}
           </button>
