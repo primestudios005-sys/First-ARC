@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSupabase } from "../supabase";
 import ActivityForm, {
@@ -25,8 +26,11 @@ function habitSchedule(activity: Activity) {
 
 export default function Activities() {
   const supabase = useSupabase();
+  const router = useRouter();
+  const editId = useSearchParams().get("edit");
+  const hasValidEditId = editId !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(editId);
   const [session, setSession] = useState<{ client: NonNullable<ReturnType<typeof useSupabase>>; id: string } | null>();
-  const [data, setData] = useState<{ owner: string; activities: Activity[]; goals: GoalOption[] }>();
+  const [data, setData] = useState<{ owner: string; activities: Activity[]; goals: GoalOption[]; requestedId: string | null; requested: Activity | null }>();
   const [status, setStatus] = useState<Status>("active");
   const [type, setType] = useState<ActivityType | "all">("all");
   const [goal, setGoal] = useState("all");
@@ -56,22 +60,25 @@ export default function Activities() {
     const { client, id } = session;
     const controller = new AbortController();
     async function load() {
-      const [activities, goals] = await Promise.all([
+      const [activities, goals, requested] = await Promise.all([
         client.from("activities").select(columns).eq("user_id", id)
           .order("created_at", { ascending: false }).abortSignal(controller.signal),
         client.from("goals").select("id,title").eq("user_id", id)
           .order("title").abortSignal(controller.signal),
+        hasValidEditId ? client.from("activities").select(columns).eq("id", editId).eq("user_id", id)
+          .abortSignal(controller.signal).maybeSingle() : null,
       ]);
       if (controller.signal.aborted) return;
-      if (activities.error || goals.error) throw new Error(readError);
-      setData({ owner: id, activities: activities.data as Activity[], goals: goals.data });
+      if (activities.error || goals.error || requested?.error) throw new Error(readError);
+      setData({ owner: id, activities: activities.data as Activity[], goals: goals.data,
+        requestedId: editId, requested: (requested?.data as Activity | null | undefined) ?? null });
       setLoadError(false);
     }
     void load().catch(() => {
       if (!controller.signal.aborted) setLoadError(true);
     });
     return () => controller.abort();
-  }, [session, revision]);
+  }, [session, revision, editId, hasValidEditId]);
 
   if (supabase === null || session === null) {
     return <section className={panel}>
@@ -85,7 +92,9 @@ export default function Activities() {
   const { client, id: userId } = session;
   const current = data?.owner === userId ? data : undefined;
   const goals = current?.goals ?? [];
-  const editing = editor === "new" || current?.activities.some((item) => item.id === editor?.id) ? editor : null;
+  const linked = current?.requestedId === editId ? current?.requested : undefined;
+  const editing = linked ?? (editor === "new" || current?.activities.some((item) => item.id === editor?.id) ? editor : null);
+  const unavailable = editId !== null && current?.requestedId === editId && !linked;
   const visible = current?.activities.filter((item) =>
     item.status === status && (type === "all" || item.type === type)
       && (goal === "all" || (goal === "none" ? item.goal_id === null : item.goal_id === goal))) ?? [];
@@ -109,6 +118,12 @@ export default function Activities() {
     }
   }
 
+  function closeEditor() {
+    setEditor(null);
+    setError("");
+    if (editId) router.replace("/activities", { scroll: false });
+  }
+
   async function save(values: ActivityFields) {
     const saved = await change(
       () => editing && editing !== "new"
@@ -122,7 +137,7 @@ export default function Activities() {
         setType("all");
         setGoal("all");
       }
-      setEditor(null);
+      closeEditor();
     }
   }
 
@@ -184,9 +199,10 @@ export default function Activities() {
         </div>
       )}
       {!loadError && !current && <p role="status">Loading activities…</p>}
+      {unavailable && !loadError && <p role="status" className="mb-4">This activity is unavailable. Choose another activity from the list.</p>}
       {current && editing && <div className="mb-5">
         <ActivityForm key={editing === "new" ? "new" : editing.id} activity={editing === "new" ? undefined : editing}
-          goals={goals} busy={busy} onCancel={() => { setEditor(null); setError(""); }} onSave={save} />
+          goals={goals} busy={busy} onCancel={closeEditor} onSave={save} />
       </div>}
       {current && !loadError && !editing && visible.length === 0 && (
         <p className={panel}>{status === "active" && type === "all" && goal === "all"

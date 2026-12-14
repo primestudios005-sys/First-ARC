@@ -1,6 +1,6 @@
 # First Arc
 
-First Arc currently supports email sign-in, goals, milestones, and activities. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
+First Arc currently supports email sign-in, goals, milestones, activities, and Today. The app uses Next.js, TypeScript, Tailwind CSS, and Supabase Auth.
 
 ## Set up Supabase
 
@@ -27,22 +27,31 @@ After the Goals migration is applied, open **SQL Editor → New query** in the s
 1. Install Node.js 22 or newer and pnpm. Run `pnpm install`.
 2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
 3. Run `pnpm dev` and open http://localhost:3000.
-4. Enter your email, open the message, and enter the code in the app. Check that it shows **You’re signed in** and your email address. Refresh to check that the session persists, then sign out.
+4. Enter your email, open the message, and enter the code in the app. Check that it opens **Today**. Refresh to check that the session persists, then use **Account** to sign out.
 
 Run `pnpm build` to check the production build and `pnpm start` to serve it locally. The build can run without Supabase credentials. Set both environment variables before building a deployment that will send sign-in codes.
 
 ## Test goals
 
-1. Sign in and select **Open goals**. Select **Add goal**, enter a title, reason and target date, and save. Refresh and check that the goal stays in Active and the date stays the same.
+1. Sign in and select **Goals** in the bottom navigation. Select **Add goal**, enter a title, reason and target date, and save. Refresh and check that the goal stays in Active and the date stays the same.
 2. Add a milestone, check it off, and refresh to check that it stays checked. Use **Edit goal** to update the reason or date.
 3. Complete the goal and check the Completed filter. Archive it and check Archived. Select **Move to active**, then try **Delete**, **Cancel**, and finally **Delete permanently** on a throwaway goal.
 4. Sign in as another user in a private window. Confirm the other user's goals and milestones never appear. Open `/goals` while signed out and check that it directs you to sign in.
 
 ## Test activities
 
-1. Sign in, open Goals, then select **Activities** in the bottom navigation. Select **Add activity** and try all four types. Leave Goal blank for a standalone activity.
+1. Sign in, then select **Activities** in the bottom navigation. Select **Add activity** and try all four types. Leave Goal blank for a standalone activity.
 2. Check each Habit repeat option. Add a video using an HTTPS URL, open it, and mark it watched. Try saving a blank title and a link beginning with `ftp://`.
 3. Filter by type, goal, and status. Complete and archive an activity, restore it to Active, then try canceling and confirming deletion.
 4. Use a second account to check that its Activities screen cannot see the first account's activities or offer its goals in the picker.
 
 Run `pnpm lint` and `pnpm build`. To run the database test on a disposable database with both migrations applied, use `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/activities.sql`. The test rolls back its fixtures.
+
+## Test Today
+
+1. Sign in and confirm the app opens Today. In Activities, create an active task due yesterday, one due today, and one due tomorrow. Return to Today and check that only the first two appear, with the overdue item first.
+2. Create a habit for the current weekday and another for a different weekday. Create a three-times-per-week habit and check its weekly target label.
+3. Tap an activity on Today and check that Activities opens its edit form. Mark a test video watched in Activities and check that it disappears from Today.
+4. Sign in as a second user. Confirm the first user’s activities are absent and a link copied from the first account does not open its editor.
+
+Today uses the time zone of the device and the existing Activities migration. Run the schedule tests with `pnpm test` using Node.js 24.

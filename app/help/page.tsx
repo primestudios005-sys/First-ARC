@@ -14,6 +14,12 @@ export default function HelpPage() {
           <p>Enter your email address and use the one-time code in your inbox. If the code expires, request a new one.</p>
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Today</h2>
+          <p>Overdue shows active activities with a deadline that has passed, oldest deadline first. Due today shows what’s scheduled or due on your local date.</p>
+          <p>Tap an activity to edit it. A habit with a weekly target appears each day as a reminder of that target.</p>
+          <Link href="/today" className="inline-flex min-h-11 items-center underline">Open today</Link>
+        </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Goals</h2>
           <p>Add a goal, then add milestones to break it into smaller steps. Use the filters to find goals you completed or archived.</p>
           <Link href="/goals" className="inline-flex min-h-11 items-center underline">Open goals</Link>
