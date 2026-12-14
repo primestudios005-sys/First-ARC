@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSupabase } from "../supabase";
+import { GoalProgress } from "./goal-progress";
 
 type Status = "active" | "completed" | "archived";
 type Milestone = { id: string; title: string; completed: boolean; created_at: string };
@@ -242,11 +243,16 @@ export default function Goals() {
       {!loadFailed && <ul className="space-y-4">
         {visible.map((goal) => (
           <li key={goal.id} className={panel}>
-            <h2 className="break-words text-xl font-semibold [overflow-wrap:anywhere]">{goal.title}</h2>
-            {goal.reason && <p className="mt-2 whitespace-pre-wrap break-words text-silver">{goal.reason}</p>}
-            {goal.target_date && <p className="mt-2 text-sm text-silver">
-              Target date <time dateTime={goal.target_date}>{dateFormat.format(new Date(goal.target_date + "T00:00:00Z"))}</time>
-            </p>}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 basis-32">
+                <h2 className="break-words text-xl font-semibold [overflow-wrap:anywhere]">{goal.title}</h2>
+                {goal.reason && <p className="mt-2 whitespace-pre-wrap break-words text-silver">{goal.reason}</p>}
+                {goal.target_date && <p className="mt-2 text-sm text-silver">
+                  Target date <time dateTime={goal.target_date}>{dateFormat.format(new Date(goal.target_date + "T00:00:00Z"))}</time>
+                </p>}
+              </div>
+              <GoalProgress goal={goal} />
+            </div>
             <Milestones goal={goal} busy={busy || !!editor}
               add={(title) => change(() => client.from("milestones").insert({ goal_id: goal.id, title }).select("id").single(), "Milestone added.")}
               toggle={(item) => void change(() => client.from("milestones").update({ completed: !item.completed }).eq("id", item.id).select("id").single(), "Milestone updated.")}
