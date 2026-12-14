@@ -58,17 +58,24 @@ create function public.claim_email_reminders(p_now timestamptz default now())
 returns table (delivery_id uuid, token uuid)
 language sql security definer set search_path = '' as $$
   with due as (
-    select p.user_id, schedule.local_now::date as local_date
+    select p.user_id, due_date.local_date
     from public.email_reminder_preferences p
     join auth.users u on u.id = p.user_id
     cross join lateral (values (p_now at time zone p.time_zone)) as schedule(local_now)
+    cross join lateral (values (
+      case when schedule.local_now::time >= p.remind_at
+        then schedule.local_now::date else schedule.local_now::date - 1 end
+    )) as due_date(local_date)
+    cross join lateral (values (
+      schedule.local_now - (due_date.local_date + p.remind_at)
+    )) as timing(elapsed)
     left join public.email_reminder_deliveries d
-      on d.user_id = p.user_id and d.local_date = schedule.local_now::date
+      on d.user_id = p.user_id and d.local_date = due_date.local_date
     where p.enabled
       and u.email is not null and u.email_confirmed_at is not null
-      and schedule.local_now::time - p.remind_at between interval '0 minutes' and interval '2 hours'
+      and timing.elapsed between interval '0 minutes' and interval '2 hours'
       and (d.id is null or (d.sent_at is null and d.lease_until <= p_now and d.attempts < 3))
-    order by schedule.local_now::time - p.remind_at desc, p.user_id
+    order by timing.elapsed desc, p.user_id
     limit 5
   )
   insert into public.email_reminder_deliveries as d (user_id, local_date, lease_token, lease_until)
@@ -88,8 +95,8 @@ returns text language sql security definer set search_path = '' as $$
   join auth.users u on u.id = d.user_id
   cross join lateral (values (p_now at time zone p.time_zone)) as schedule(local_now)
   where d.id = p_delivery_id and d.lease_token = p_token and d.lease_until > p_now and d.sent_at is null
-    and p.enabled and d.local_date = schedule.local_now::date
-    and schedule.local_now::time - p.remind_at between interval '0 minutes' and interval '2 hours'
+    and p.enabled
+    and schedule.local_now - (d.local_date + p.remind_at) between interval '0 minutes' and interval '2 hours'
     and u.email_confirmed_at is not null;
 $$;
 

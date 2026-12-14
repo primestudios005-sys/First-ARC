@@ -112,7 +112,7 @@ In the Supabase project that the preview uses, open **SQL Editor → New query**
 
 Open **Today → Email reminders** in the preview. Turn reminders on, choose a time, and save. Refresh to confirm the setting and time zone persist. Turn reminders off, save again, and refresh. Preview deployments save preferences and block email delivery. If preview and production use the same Supabase project, use a test account or turn reminders off after testing so the preference does not carry into production.
 
-Week and Today still use the device's time zone as before. Email reminders use the saved device time zone so scheduled delivery has a time zone even when the app is closed. When enabled, First Arc sends a general daily reminder to the verified sign-in address. It sends no goal titles, activity details, or notes. Delivery can occur during the two hours after the chosen time on the same local date, with up to three attempts. If the clock skips past that time during daylight saving, the first eligible run can send it.
+Week and Today still use the device's time zone as before. Email reminders use the saved device time zone so scheduled delivery has a time zone even when the app is closed. When enabled, First Arc sends a general daily reminder to the verified sign-in address. It sends no goal titles, activity details, or notes. Delivery can occur during the two hours after the chosen time, with up to three attempts. A late reminder still belongs to its original local date, even if delivery crosses midnight. If the clock skips past that time during daylight saving, the first eligible run can send it.
 
 ### Enable production delivery
 

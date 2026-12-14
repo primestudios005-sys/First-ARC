@@ -144,4 +144,28 @@ begin
   end if;
 end $$;
 
+reset role;
+update public.email_reminder_preferences set enabled = false
+  where user_id in ('00000000-0000-4000-8000-000000000061','00000000-0000-4000-8000-000000000062','00000000-0000-4000-8000-000000000065');
+update public.email_reminder_preferences set enabled = true, remind_at = '23:58'
+  where user_id = '00000000-0000-4000-8000-000000000063';
+set local role service_role;
+do $
+declare
+  claim record;
+begin
+  select * into strict claim from public.claim_email_reminders('2027-01-06 00:02+00');
+  if public.email_reminder_recipient(claim.delivery_id, claim.token, '2027-01-06 00:02+00') is distinct from 'off@example.test' then
+    raise exception 'A reminder due just before midnight was lost';
+  end if;
+end $;
+reset role;
+do $
+begin
+  if not exists (select 1 from public.email_reminder_deliveries
+    where user_id = '00000000-0000-4000-8000-000000000063' and local_date = '2027-01-05') then
+    raise exception 'A delayed reminder was keyed to the next local day';
+  end if;
+end $;
+
 rollback;
