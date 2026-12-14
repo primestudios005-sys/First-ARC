@@ -1,19 +1,8 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
+import Link from "next/link";
+import { getClient } from "./supabase";
 import { useEffect, useState, type FormEvent } from "react";
-
-function getClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-
-  try {
-    return createClient(url, key);
-  } catch {
-    return null;
-  }
-}
 
 const inputClass = "w-full rounded-sm border border-silver/40 bg-background px-3 py-2.5";
 const buttonClass = "w-full rounded-sm bg-crimson px-4 py-3 font-semibold text-ink disabled:opacity-60";
@@ -103,7 +92,8 @@ export default function SignIn() {
       {signedInEmail ? (
         <>
           <p className="mt-3 break-words text-silver">{signedInEmail}</p>
-          <button className={`mt-6 ${buttonClass}`} onClick={signOut} disabled={pending}>
+          <Link className={`mt-6 block text-center ${buttonClass}`} href="/goals">Open goals</Link>
+          <button className="mt-3 min-h-11 w-full rounded-sm border border-silver/30" onClick={signOut} disabled={pending}>
             {pending ? "Signing out…" : "Sign out"}
           </button>
         </>
