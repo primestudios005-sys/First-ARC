@@ -3,6 +3,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Reminder = { delivery_id: string; token: string };
 
+function isReminder(value: unknown): value is Reminder {
+  return !!value && typeof value === "object"
+    && "delivery_id" in value && typeof value.delivery_id === "string"
+    && "token" in value && typeof value.token === "string";
+}
+
 export function deliveryEnabled(environment: string | undefined, enabled: string | undefined) {
   return environment === "production" && enabled === "true";
 }
@@ -48,8 +54,9 @@ export async function dispatchReminders(
   send: (email: string, deliveryId: string) => Promise<void>,
   pause = () => new Promise<void>((resolve) => setTimeout(resolve, 600)),
 ) {
-  const { data, error } = await client.rpc("claim_email_reminders").returns<Reminder[]>();
+  const { data, error } = await client.rpc("claim_email_reminders");
   if (error) throw error;
+  if (!Array.isArray(data) || !data.every(isReminder)) throw new Error("Invalid email reminder claims.");
   const result = { sent: 0, skipped: 0, retry: 0 };
   let attempted = false;
 

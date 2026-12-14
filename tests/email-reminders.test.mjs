@@ -98,3 +98,10 @@ test("provider retries send the same idempotency key and include the opt-out set
   await sendReminder("recipient@example.test", "same-delivery", config, request);
   deepEqual(keys, ["first-arc-reminder/same-delivery", "first-arc-reminder/same-delivery"]);
 });
+
+test("a malformed claim response cannot trigger email delivery", async () => {
+  const client = fakeClient(async () => Response.json([{ delivery_id: "bad-claim" }]));
+  let sent = 0;
+  await rejects(dispatchReminders(client, async () => { sent++; }), /Invalid email reminder claims/);
+  equal(sent, 0);
+});
