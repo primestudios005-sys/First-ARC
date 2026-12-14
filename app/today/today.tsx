@@ -1,27 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { button, panel, primary, types } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
-import { calendarDate, scheduleForToday } from "./schedule";
+import { scheduleForToday } from "./schedule";
+import { browserDate, useLocalDate } from "../use-local-date";
 
 import { describeTodayError, loadToday, type TodayActivity } from "./load-today";
 import { loadCheckIns, splitCheckedIn, type CheckIn, type CheckInInput } from "./check-ins";
 import CheckInControls from "./check-in-controls";
-
-function subscribeToDate(refresh: () => void) {
-  const interval = window.setInterval(refresh, 15_000);
-  window.addEventListener("focus", refresh);
-  return () => {
-    window.clearInterval(interval);
-    window.removeEventListener("focus", refresh);
-  };
-}
-
-function browserDate() {
-  return calendarDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
-}
 
 function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLate?: number }) {
   const weeklyTarget = activity.type === "habit" && activity.repeat_mode === "weekly" ? activity.times_per_week : null;
@@ -48,7 +36,7 @@ function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLat
 export default function Today() {
   const client = useSupabase();
   const [userId, setUserId] = useState<string | null>();
-  const today = useSyncExternalStore<string | null>(subscribeToDate, browserDate, () => null);
+  const today = useLocalDate();
   const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[]; entries: CheckIn[]; missingGoals: boolean }>();
   const [failure, setFailure] = useState<{ owner: string; date: string; reason: string }>();
   const [revision, setRevision] = useState(0);
