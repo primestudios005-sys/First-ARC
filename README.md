@@ -97,3 +97,11 @@ In the Supabase project used by the app, open **SQL Editor → New query**. Past
 4. Sign in as a second user and verify that the first user's review does not appear.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the database test on a disposable database after applying the migration with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/weekly_reviews.sql`. The test rolls back its fixtures.
+
+## Test adjusting a missed plan
+
+1. Give a test task a due date before today, then open **Today → Want to adjust your plan? → Reschedule**. Pick a date on or after today and save. Check that the task leaves Overdue and its new due date appears in Activities.
+2. For a daily or selected-day habit with an unchecked scheduled day in the last seven days, open **Reduce the plan** and keep fewer days. Weekly-target habits have no fixed missed days, but if the habit is overdue you can lower its target from the same control.
+3. Use **Set aside** on a test activity. It moves to Archived in Activities and can be restored there. Review a saved check-in on Week to confirm the adjustment preserved it.
+
+No migration is needed. Rescheduling a habit sets a new start date and keeps the repeat rule. If needed, its end date extends to the first eligible day. Plan edits can change historical schedule estimates, while saved check-in dates and outcomes stay intact.

@@ -180,3 +180,61 @@ export function currentStreak(today: string, activities: WeekActivity[], entries
 
   return earnedDays.filter((day) => day > lastMiss).length;
 }
+
+export function recentMissedHabitDays(today: string, activities: WeekActivity[], entries: WeekCheckIn[]) {
+  const done = new Set(entries.filter((entry) => entry.status !== "skipped")
+    .map((entry) => `${entry.activity_id}:${entry.local_date}`));
+  const dates = Array.from({ length: 7 }, (_, index) => addDays(today, -index - 1));
+  const missed = new Map<string, string>();
+
+  for (const activity of activities) {
+    if (activity.type !== "habit" || activity.status !== "active" || activity.repeat_mode === "weekly") continue;
+    const day = dates.find((date) => isFixedPlanDay(activity, date) && !done.has(`${activity.id}:${date}`));
+    if (day) missed.set(activity.id, day);
+  }
+  return missed;
+}
+
+export type PlanChange = Partial<Pick<WeekActivity,
+  "start_date" | "end_date" | "due_date" | "status" | "repeat_mode" | "weekdays" | "times_per_week">>;
+
+type AdjustableActivity = Pick<WeekActivity, "type" | "end_date" | "repeat_mode" | "weekdays" | "times_per_week">;
+
+export function rescheduleActivity(activity: AdjustableActivity, date: string, today: string): PlanChange | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) return null;
+  const calendarDate = midnight(date);
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== date) return null;
+
+  if (activity.type === "task") {
+    return { due_date: date, end_date: activity.end_date && activity.end_date < date ? date : activity.end_date };
+  }
+  if (activity.type === "course" || activity.type === "video") return { end_date: date };
+
+  // Keep the repeat pattern and make sure a bounded habit has at least one eligible day.
+  const first = activity.repeat_mode === "weekdays"
+    ? Array.from({ length: 7 }, (_, offset) => addDays(date, offset))
+      .find((day) => activity.weekdays?.includes(weekdayOf(day)))
+    : date;
+  if (!first || !/^\d{4}-\d{2}-\d{2}$/.test(first)) return null;
+  return { start_date: date, end_date: activity.end_date && activity.end_date < first ? first : activity.end_date };
+}
+
+export function fixedHabitDays(activity: AdjustableActivity) {
+  if (activity.type !== "habit") return [];
+  if (activity.repeat_mode === "daily") return [1, 2, 3, 4, 5, 6, 7];
+  return activity.repeat_mode === "weekdays" ? activity.weekdays ?? [] : [];
+}
+
+export function reduceHabit(activity: AdjustableActivity, choice: number[] | number): PlanChange | null {
+  if (activity.type !== "habit") return null;
+  if (typeof choice === "number") {
+    if (activity.repeat_mode !== "weekly" || !activity.times_per_week
+      || !Number.isInteger(choice) || choice < 1 || choice >= activity.times_per_week) return null;
+    return { times_per_week: choice };
+  }
+
+  const current = fixedHabitDays(activity);
+  const chosen = [...new Set(choice)].sort((left, right) => left - right);
+  if (!chosen.length || chosen.length >= current.length || chosen.some((day) => !current.includes(day))) return null;
+  return { repeat_mode: "weekdays", weekdays: chosen, times_per_week: null };
+}
