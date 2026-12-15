@@ -64,14 +64,13 @@ export function ThemeSettings() {
   const value = useSyncExternalStore(subscribe, preference, serverPreference);
   return <section className="arc-card space-y-3">
     <h2 className="text-xl font-semibold">Appearance</h2>
-    <label className="block">Theme
-      <select value={value} className="arc-input mt-1 max-w-xs"
+    <label htmlFor="appearance-theme" className="block">Theme</label>
+    <select id="appearance-theme" value={value} className="arc-input max-w-xs"
         onChange={(event) => setTheme(parseTheme(event.target.value))}>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
         <option value="system">System</option>
-      </select>
-    </label>
+    </select>
     <p className="text-sm text-muted">System follows this device. Your choice is saved on this device.</p>
   </section>;
 }

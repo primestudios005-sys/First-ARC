@@ -63,6 +63,7 @@
   h1, h2, h3, h4 { @apply tracking-tight; }
   a, button, summary { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), summary { cursor: pointer; }
+  button, summary { min-height: 44px; }
 
   :focus-visible {
     outline: 2px solid var(--arc-accent);
