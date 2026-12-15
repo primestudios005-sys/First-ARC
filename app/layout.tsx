@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: "First Arc growth planner and accountability tracker.",
   applicationName: appName,
   appleWebApp: { capable: true, title: appName, statusBarStyle: "black" },
+  other: { "apple-mobile-web-app-capable": "yes" },
   icons: { icon: "/icons/icon-192.png", apple: appleTouchIcon },
 };
 
