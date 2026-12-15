@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { button, field, panel, primary } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
+import { ThemeSettings } from "../theme";
 import { deleteAccount, exportAccount, loadAccountSettings, saveAccountSettings, type AccountSettings } from "./account-data";
 
 function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner: string; initial: AccountSettings | null }) {
@@ -49,10 +50,10 @@ function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner
           {zones.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
         </select>
       </label>
-      <p className="text-sm text-silver">A saved time zone applies to Today, streaks, Week, and email reminders. With device time selected, reminders keep the time zone saved in their own preferences.</p>
+      <p className="text-sm text-muted">A saved time zone applies to Today, streaks, Week, and email reminders. With device time selected, reminders keep the time zone saved in their own preferences.</p>
       <button className={primary} disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
       {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
     </form>
   );
 }
@@ -137,12 +138,12 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
       </section>
       <section className={`${panel} space-y-3`}>
         <h2 className="text-xl font-semibold">Your data</h2>
-        <p className="text-silver">Download your goals, milestones, activities, check-ins, weekly reviews, settings, and reminder preferences as JSON.</p>
+        <p className="text-muted">Download your goals, milestones, activities, check-ins, weekly reviews, settings, and reminder preferences as JSON.</p>
         <button className={button} disabled={!!pending} onClick={() => void download()}>
           {pending === "export" ? "Preparing download…" : "Download my data"}
         </button>
         <details>
-          <summary className="min-h-11 cursor-pointer py-2.5 text-silver">Delete my account</summary>
+          <summary className="min-h-11 arc-help py-2.5 text-muted">Delete my account</summary>
           <p className="mb-3">This permanently deletes your account and its First Arc data. Download anything you want to keep first.</p>
           <form className="space-y-3" onSubmit={remove}>
             <label className="block space-y-1">Type DELETE to confirm
@@ -155,7 +156,7 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
           </form>
         </details>
         {notice && <p role="status">{notice}</p>}
-        {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+        {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
       </section>
     </div>
   );
@@ -174,9 +175,10 @@ export default function Settings() {
     <>
       <h1 className="mb-4 text-3xl font-semibold">Settings</h1>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-silver">Update your name or time zone, manage reminders, or download a copy of your data before deleting your account.</p>
+        <summary className="min-h-11 arc-help py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
+        <p className="pb-2 text-muted">Update your name or time zone, manage reminders, or download a copy of your data before deleting your account.</p>
       </details>
+      <div className="mb-4"><ThemeSettings /></div>
       <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>
       {client === null || user === null ? <Link className={primary} href="/">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>

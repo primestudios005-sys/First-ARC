@@ -1,24 +1,37 @@
-import type { Metadata, Viewport } from "next";
-import type { CSSProperties, ReactNode } from "react";
-import { appName, appThemeColor, appleTouchIcon } from "./pwa/config";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import type { ReactNode } from "react";
+import { appName, appColors, appleTouchIcon } from "./pwa/config";
 import { InstallSupport } from "./pwa/install";
+import { applyTheme, parseTheme, resolveTheme, systemDark, themeKey } from "./theme-preference";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Sign in | First Arc",
   description: "First Arc growth planner and accountability tracker.",
   applicationName: appName,
-  appleWebApp: { capable: true, title: appName, statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },
   other: { "apple-mobile-web-app-capable": "yes" },
-  icons: { icon: "/icons/icon-192.png", apple: appleTouchIcon },
+  icons: { icon: "/icons/favicon.png", apple: appleTouchIcon },
 };
 
-export const viewport: Viewport = { themeColor: appThemeColor };
+const beforePaint = `(() => {
+  let value = null;
+  try { value = localStorage.getItem(${JSON.stringify(themeKey)}); } catch {}
+  const preference = (${parseTheme.toString()})(value);
+  const dark = matchMedia(${JSON.stringify(systemDark)}).matches;
+  (${applyTheme.toString()})((${resolveTheme.toString()})(preference, dark), ${JSON.stringify(appColors)});
+})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" style={{ "--first-arc-background": appThemeColor } as CSSProperties}>
-      <body className="bg-background text-ink antialiased"><InstallSupport>{children}</InstallSupport></body>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
+      </head>
+      <body><InstallSupport>{children}</InstallSupport></body>
     </html>
   );
 }

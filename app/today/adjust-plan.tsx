@@ -66,7 +66,7 @@ function AdjustmentForm({ activity, today, save }: { activity: TodayActivity; to
               <span>{activity.type === "habit" ? "Resume from" : "New date"}</span>
               <input className={field} type="date" required min={today} max="9999-12-31"
                 value={date} disabled={pending} onChange={(event) => setDate(event.target.value)} />
-              {activity.type === "habit" && <span className="block text-sm text-silver">Your existing repeat pattern still applies.</span>}
+              {activity.type === "habit" && <span className="block text-sm text-muted">Your existing repeat pattern still applies.</span>}
             </label>
           ) : canReduce && weeklyTarget ? (
             <label className="block space-y-1">
@@ -92,7 +92,7 @@ function AdjustmentForm({ activity, today, save }: { activity: TodayActivity; to
             </fieldset>
           ) : null}
           {mode === "reduce" && (
-            <p className="text-sm text-silver">You can also set this activity aside. It moves to Archived in Activities, where you can restore it later.</p>
+            <p className="text-sm text-muted">You can also set this activity aside. It moves to Archived in Activities, where you can restore it later.</p>
           )}
           <div className="flex flex-wrap gap-2">
             {(mode === "move" || canReduce) && (
@@ -109,7 +109,7 @@ function AdjustmentForm({ activity, today, save }: { activity: TodayActivity; to
           </div>
         </form>
       )}
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
     </div>
   );
 }
@@ -117,13 +117,13 @@ function AdjustmentForm({ activity, today, save }: { activity: TodayActivity; to
 export default function AdjustPlan({ items, today, save }: { items: Adjustment[]; today: string; save: Save }) {
   return (
     <details className={`mb-5 ${panel} py-2`}>
-      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Want to adjust your plan?</summary>
-      <p className="pb-3 text-silver">If your plans changed, you can pick a new date, keep fewer repeats, or set an activity aside.</p>
-      <ul className="divide-y divide-silver/20 border-t border-silver/20">
+      <summary className="min-h-11 arc-help py-2.5 font-semibold">Want to adjust your plan?</summary>
+      <p className="pb-3 text-muted">If your plans changed, you can pick a new date, keep fewer repeats, or set an activity aside.</p>
+      <ul className="divide-y divide-line border-t border-line">
         {items.map(({ activity, message }) => (
           <li key={activity.id} className="py-4">
             <h2 className="font-semibold [overflow-wrap:anywhere]">{activity.title}</h2>
-            <p className="mt-1 text-sm text-silver">{message}</p>
+            <p className="mt-1 text-sm text-muted">{message}</p>
             <AdjustmentForm activity={activity} today={today} save={save} />
           </li>
         ))}

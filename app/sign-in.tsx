@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useSupabase } from "./supabase";
 import { useEffect, useState, type FormEvent } from "react";
 
-const inputClass = "w-full rounded-sm border border-silver/40 bg-background px-3 py-2.5";
-const buttonClass = "w-full rounded-sm bg-crimson px-4 py-3 font-semibold text-ink disabled:opacity-60";
+const inputClass = "arc-input";
+const buttonClass = "arc-primary w-full";
 
 export default function SignIn() {
   const client = useSupabase();
@@ -85,19 +85,19 @@ export default function SignIn() {
       <h1 className="text-3xl font-semibold tracking-tight">
         {signedInEmail ? "You’re signed in" : "Sign in"}
       </h1>
-      {error && <p role="alert" className="mt-4 border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="mt-4 border-l-2 border-accent pl-3">{error}</p>}
       {signedInEmail ? (
         <>
-          <p className="mt-3 break-words text-silver">{signedInEmail}</p>
-          <Link className={`mt-6 block text-center ${buttonClass}`} href="/today">Open today</Link>
-          <Link className="mt-3 flex min-h-11 items-center justify-center rounded-sm border border-silver/30" href="/settings">Settings</Link>
-          <button className="mt-3 min-h-11 w-full rounded-sm border border-silver/30" onClick={signOut} disabled={pending}>
+          <p className="mt-3 break-words text-muted">{signedInEmail}</p>
+          <Link className={`mt-6 ${buttonClass}`} href="/today">Open today</Link>
+          <Link className="arc-secondary mt-3 flex" href="/settings">Settings</Link>
+          <button className="arc-secondary mt-3 w-full" onClick={signOut} disabled={pending}>
             {pending ? "Signing out…" : "Sign out"}
           </button>
         </>
       ) : (
         <form onSubmit={submit} className="mt-4 space-y-5">
-          <p className="break-words text-silver">
+          <p className="break-words text-muted">
             {sentTo ? `Enter the code sent to ${sentTo}.` : "Get a one-time code by email."}
           </p>
           {!client && <p role="status">Set the Supabase values in .env.local to enable sign-in.</p>}
@@ -118,7 +118,7 @@ export default function SignIn() {
             {sentTo ? (pending ? "Verifying…" : "Verify code") : (pending ? "Sending…" : "Send code")}
           </button>
           {sentTo && (
-            <button className="text-sm text-silver underline underline-offset-4"
+            <button className="arc-quiet text-sm underline"
               type="button" onClick={resetCode} disabled={pending}>Request a new code or change email</button>
           )}
         </form>

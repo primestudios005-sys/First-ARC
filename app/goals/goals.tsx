@@ -22,10 +22,10 @@ const statuses: { key: Status; label: string }[] = [
   { key: "completed", label: "Completed" },
   { key: "archived", label: "Archived" },
 ];
-const input = "mt-1 block min-h-11 w-full rounded-sm border border-silver/40 bg-background px-3 py-2";
-const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-silver/35 px-3 py-2 disabled:opacity-50";
-const primary = "inline-flex min-h-11 items-center justify-center rounded-sm bg-crimson px-4 py-2 font-semibold disabled:opacity-50";
-const panel = "rounded-sm border border-silver/20 bg-panel p-4 sm:p-6";
+const input = "arc-input";
+const button = "arc-secondary";
+const primary = "arc-primary";
+const panel = "arc-card";
 const readError = "Could not load goals. Check your connection and try again. If this is a new setup, apply the Goals migration in the README.";
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 
@@ -52,11 +52,11 @@ export function GoalForm({ goal, busy, onCancel, onSave, cancelLabel = "Cancel" 
         <input className={input} autoFocus required maxLength={120} value={title}
           onChange={(event) => setTitle(event.target.value)} placeholder="Finish my portfolio" />
       </label>
-      <label className="block">Why it matters <span className="text-silver">(optional)</span>
+      <label className="block">Why it matters <span className="text-muted">(optional)</span>
         <textarea className={input} rows={3} maxLength={1000} value={reason}
           onChange={(event) => setReason(event.target.value)} />
       </label>
-      <label className="block">Target date <span className="text-silver">(optional)</span>
+      <label className="block">Target date <span className="text-muted">(optional)</span>
         <input className={input} type="date" min="0001-01-01" max="9999-12-31" value={date} onChange={(event) => setDate(event.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -85,7 +85,7 @@ function Milestones({ goal, busy, add, toggle, remove }: {
     <section className="mt-5 space-y-2" aria-label={`Milestones for ${goal.title}`}>
       <h3 className="font-semibold">Milestones</h3>
       {goal.milestones.length > 0 && (
-        <ul className="divide-y divide-silver/15">
+        <ul className="divide-y divide-line">
           {goal.milestones.map((milestone) => (
             <li key={milestone.id} className="flex items-center justify-between gap-3 py-1">
               <label className="flex min-h-11 min-w-0 items-center gap-3">
@@ -93,7 +93,7 @@ function Milestones({ goal, busy, add, toggle, remove }: {
                   disabled={busy} onChange={() => toggle(milestone)} />
                 <span className="break-words [overflow-wrap:anywhere]">{milestone.title}</span>
               </label>
-              <button type="button" className="min-h-11 px-2 text-sm text-silver underline disabled:opacity-50"
+              <button type="button" className="min-h-11 px-2 text-sm text-muted underline disabled:opacity-50"
                 disabled={busy} aria-label={`Remove milestone ${milestone.title}`}
                 onClick={() => remove(milestone)}>Remove</button>
             </li>
@@ -101,7 +101,7 @@ function Milestones({ goal, busy, add, toggle, remove }: {
         </ul>
       )}
       <form className="flex flex-wrap items-end gap-2" onSubmit={submit}>
-        <label className="min-w-36 flex-1 text-sm text-silver">New milestone
+        <label className="min-w-36 flex-1 text-sm text-muted">New milestone
           <input className={input} required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)}
             placeholder="Draft my first case study" />
         </label>
@@ -217,19 +217,19 @@ export default function Goals() {
           onClick={() => setEditor("new")}>Add goal</button>
       </div>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with goals <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-silver">Add a goal, then list smaller steps as milestones. Check off each milestone as you go.
+        <summary className="min-h-11 arc-help py-2.5">Help with goals <span aria-hidden="true">?</span></summary>
+        <p className="pb-2 text-muted">Add a goal, then list smaller steps as milestones. Check off each milestone as you go.
           Complete a finished goal or archive one you want to set aside. Find it again using the filters.</p>
       </details>
       <div aria-label="Filter goals" className="mb-5 flex flex-wrap gap-2">
         {statuses.map(({ key, label }) => (
-          <button key={key} className={`${button} aria-pressed:border-silver aria-pressed:bg-silver aria-pressed:text-background`}
+          <button key={key} className={button}
             aria-pressed={filter === key} disabled={busy || !!editor}
             onClick={() => { setFilter(key); setDeleteId(undefined); }}>{label}</button>
         ))}
       </div>
       {notice && <p role="status" className="mb-4">{notice}</p>}
-      {error && <p role="alert" className="mb-4 border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="mb-4 border-l-2 border-accent pl-3">{error}</p>}
       {loadFailed && <div className={panel}><p role="alert">{readError}</p>
         <button className={`mt-3 ${button}`} onClick={() => setRevision((value) => value + 1)}>Try again</button>
       </div>}
@@ -247,8 +247,8 @@ export default function Goals() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1 basis-32">
                 <h2 className="break-words text-xl font-semibold [overflow-wrap:anywhere]">{goal.title}</h2>
-                {goal.reason && <p className="mt-2 whitespace-pre-wrap break-words text-silver">{goal.reason}</p>}
-                {goal.target_date && <p className="mt-2 text-sm text-silver">
+                {goal.reason && <p className="mt-2 whitespace-pre-wrap break-words text-muted">{goal.reason}</p>}
+                {goal.target_date && <p className="mt-2 text-sm text-muted">
                   Target date <time dateTime={goal.target_date}>{dateFormat.format(new Date(goal.target_date + "T00:00:00Z"))}</time>
                 </p>}
               </div>
@@ -270,7 +270,7 @@ export default function Goals() {
               <button className={button} disabled={busy || !!editor} onClick={() => setDeleteId(goal.id)}>Delete</button>
             </div>
             {deleteId === goal.id && (
-              <div className="mt-4 space-y-3 border-t border-silver/20 pt-4">
+              <div className="mt-4 space-y-3 border-t border-line pt-4">
                 <p>Delete this goal and all its milestones? This is permanent.</p>
                 <div className="flex flex-wrap gap-2">
                   <button className={primary} disabled={busy} onClick={async () => {

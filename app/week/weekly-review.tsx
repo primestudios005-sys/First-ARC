@@ -52,8 +52,8 @@ function ReviewForm({ client, owner, monday, initial }: ReviewKey & { initial: R
       <button className={primary} disabled={pending || !hasAnswer || !changed}>
         {pending ? "Saving…" : "Save review"}
       </button>
-      {message && <p role="status" className="text-silver">{message}</p>}
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {message && <p role="status" className="text-muted">{message}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
     </form>
   );
 }
@@ -79,7 +79,7 @@ export default function WeeklyReview({ client, owner, monday }: ReviewKey) {
   return (
     <section className={`mb-5 ${panel}`} aria-labelledby="weekly-review-heading">
       <h2 id="weekly-review-heading" className="text-xl font-semibold">Weekly review</h2>
-      <p className="mt-1 text-silver">Reflect on the selected week. Answer any of the prompts. Your review is private.</p>
+      <p className="mt-1 text-muted">Reflect on the selected week. Answer any of the prompts. Your review is private.</p>
       {error ? (
         <div className="mt-3">
           <p role="alert">{error}</p>
@@ -89,7 +89,7 @@ export default function WeeklyReview({ client, owner, monday }: ReviewKey) {
           }}>Try again</button>
         </div>
       ) : review === undefined ? (
-        <p className="mt-3 text-silver" role="status">Loading your review…</p>
+        <p className="mt-3 text-muted" role="status">Loading your review…</p>
       ) : (
         <ReviewForm client={client} owner={owner} monday={monday} initial={review} />
       )}

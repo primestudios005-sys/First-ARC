@@ -21,17 +21,17 @@ function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLat
   const weeklyTarget = activity.type === "habit" && activity.repeat_mode === "weekly" ? activity.times_per_week : null;
   return (
     <Link href={`/activities?edit=${activity.id}`}
-      className="block min-h-14 px-4 py-4 hover:underline focus-visible:outline-2 focus-visible:outline-silver sm:px-6">
+      className="block min-h-14 px-4 py-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent sm:px-6">
       <span className="block font-semibold [overflow-wrap:anywhere]">{activity.title}</span>
-      <span className="mt-1 block text-sm text-silver [overflow-wrap:anywhere]">
+      <span className="mt-1 block text-sm text-muted [overflow-wrap:anywhere]">
         {types[activity.type]}{activity.goalTitle ? ` · ${activity.goalTitle}` : ""}
       </span>
       {daysLate !== undefined ? (
-        <span className="mt-2 block border-l-2 border-crimson pl-2 text-sm text-ink">
+        <span className="mt-2 block border-l-2 border-accent pl-2 text-sm text-ink">
           {daysLate} {daysLate === 1 ? "day" : "days"} overdue
         </span>
       ) : weeklyTarget !== null && (
-        <span className="mt-2 block text-sm text-silver">
+        <span className="mt-2 block text-sm text-muted">
           {weeklyTarget} {weeklyTarget === 1 ? "time" : "times"} this week
         </span>
       )}
@@ -174,11 +174,11 @@ export default function Today() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 id="today-heading" tabIndex={-1} className="text-3xl font-semibold">Today</h1>
-        {userId && <Link className="inline-flex min-h-11 items-center text-sm text-silver underline underline-offset-4" href="/reminders">Email reminders</Link>}
+        {userId && <Link className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4" href="/reminders">Email reminders</Link>}
       </div>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with today <span aria-hidden="true">?</span></summary>
-        <div className="space-y-2 pb-2 text-silver">
+        <summary className="min-h-11 arc-help py-2.5">Help with today <span aria-hidden="true">?</span></summary>
+        <div className="space-y-2 pb-2 text-muted">
           <p>Overdue shows active activities with a deadline that has passed. Due today shows activities and habits scheduled for today.</p>
           <p>Tap an activity to edit it, or choose Done, Partly done, or Skipped to check in. Saved check-ins stay visible here today.</p>
           <p>When an activity is overdue or a recent habit day was missed, you can open Want to adjust your plan? to choose a new date, reduce repeats, or set it aside.</p>
@@ -207,11 +207,11 @@ export default function Today() {
         <p className={panel}>You’re all set for today. When an activity is due, it will appear here.</p>
       ) : (
         <div className="space-y-7">
-          {current?.missingGoals && <p role="status" className="text-silver">Goal names could not be loaded. Your activities are still shown.</p>}
+          {current?.missingGoals && <p role="status" className="text-muted">Goal names could not be loaded. Your activities are still shown.</p>}
           {schedule.overdue.length > 0 && (
             <section aria-labelledby="overdue-heading">
               <h2 id="overdue-heading" className="text-xl font-semibold">Overdue</h2>
-              <p className="mb-3 mt-1 text-silver">These activities are still on your plan. Open one if you’d like to adjust it.</p>
+              <p className="mb-3 mt-1 text-muted">These activities are still on your plan. Open one if you’d like to adjust it.</p>
               <ul className="space-y-2">
                 {schedule.overdue.map(({ activity, daysLate }) => activityCard(activity, daysLate))}
               </ul>
@@ -223,7 +223,7 @@ export default function Today() {
               <ul className="space-y-2">
                 {schedule.dueToday.map((activity) => activityCard(activity))}
               </ul>
-            ) : <p className="text-silver">Nothing new is due today.</p>}
+            ) : <p className="text-muted">Nothing new is due today.</p>}
           </section>
           {!!groups?.checked.length && (
             <section aria-labelledby="check-ins-heading">
