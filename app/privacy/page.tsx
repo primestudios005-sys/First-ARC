@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { LegalPage } from "../legal-page";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | First Arc",
+  description: "Learn what First Arc collects, what partners can see, and how to download or delete your data.",
+};
+
+export default function PrivacyPage() {
+  return <LegalPage title="Privacy Policy">
+    <section>
+      <h2>What we collect</h2>
+      <p>When you sign in, we use your email address. We save your display name and time zone when you set them. We also store the information you add to your planner, including goals, milestones, activities, check-ins, notes, what you learned, and weekly reviews.</p>
+      <p>If you use reminders or Partners, we store your reminder preferences, invitations, partner connections, and cheers. We also keep records that help us deliver reminders and limit repeated invite attempts.</p>
+      <p>First Arc’s app code does not include visitor analytics or advertising trackers. We do not sell personal data, show ads, or run public profiles.</p>
+    </section>
+    <section>
+      <h2>How we use your information</h2>
+      <p>We use your information to run your planner, sign you in, send sign-in codes, and show the limited progress summary described below to partners you connect with.</p>
+      <p>If you turn on daily reminders, we send a general reminder to your verified sign-in email address. Reminder emails never include goal titles, activity details, or notes. You can turn reminders off in Settings.</p>
+    </section>
+    <section>
+      <h2>What partners can see</h2>
+      <p>A connected partner can see your display name, or “Partner” if you haven’t set one, your current streak, this week’s counts for Done, Partly done, Skipped, and Not checked in, and the date of your last check-in. The summary uses your saved time zone, or UTC if you haven’t saved one. Partners can also send and receive preset cheers.</p>
+      <p>Partners cannot see your goals, activities, private notes, weekly reviews, settings, or email address. Either person can remove the connection at any time. Removing it stops access to both people’s progress summaries.</p>
+    </section>
+    <section>
+      <h2>Signing in</h2>
+      <p>First Arc currently signs you in with a one-time code sent to your email address.</p>
+      <h3 className="mb-2 mt-4 font-semibold">Google sign-in</h3>
+      <p>Google sign-in is planned. We’ll update this section to explain what information Google provides and how First Arc uses it when that feature is added.</p>
+    </section>
+    <section>
+      <h2>Service providers</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>Supabase stores app data and handles authentication and sign-in code emails.</li>
+        <li>Vercel hosts First Arc.</li>
+        <li>Resend delivers optional daily reminder emails.</li>
+        <li>Google will be a sign-in provider once Google sign-in is added.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>What stays on your device</h2>
+      <p>Your browser stores your theme preference and the session that keeps you signed in. On supported devices, the service worker shows a simple offline message if a page can’t load. It does not cache app pages, API requests, or user data.</p>
+    </section>
+    <section>
+      <h2>Download or delete your data</h2>
+      <p>In Settings, you can download a JSON copy of your First Arc data or permanently delete your account. Deletion removes your sign-in account and the associated First Arc records, including your profile, goals, milestones, activities, check-ins, notes, weekly reviews, reminder preferences and delivery records, invitations, partner connections, and cheers.</p>
+    </section>
+    <section>
+      <h2>Children</h2>
+      <p>First Arc is not intended for children under 13.</p>
+    </section>
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>When we change this policy, we’ll post the updated version here and update the date at the top.</p>
+    </section>
+  </LegalPage>;
+}

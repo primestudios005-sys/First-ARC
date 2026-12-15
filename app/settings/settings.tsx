@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LegalLinks } from "../legal-links";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
@@ -211,6 +212,7 @@ export default function Settings() {
       {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>
         : <AccountControls key={user.id} client={client} user={user} />}
+      <nav aria-label="Legal" className="mt-5 flex flex-wrap gap-2"><LegalLinks /></nav>
     </>
   );
 }

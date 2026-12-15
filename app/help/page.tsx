@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegalLinks } from "../legal-links";
 import PlannerPage from "../planner-page";
 import { InstallButton } from "../pwa/install";
 
@@ -73,6 +74,7 @@ export default function HelpPage() {
           <InstallButton />
         </section>
       </div>
+      <nav aria-label="Legal" className="mt-5 flex flex-wrap gap-2"><LegalLinks /></nav>
     </PlannerPage>
   );
 }
