@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { appName, appColors, appleTouchIcon } from "./pwa/config";
@@ -17,36 +17,23 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/favicon.png", apple: appleTouchIcon },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: appColors.light.theme },
-    { media: "(prefers-color-scheme: dark)", color: appColors.dark.theme },
-  ],
-};
-
 const beforePaint = `(() => {
   let value = null;
   try { value = localStorage.getItem(${JSON.stringify(themeKey)}); } catch {}
   const preference = (${parseTheme.toString()})(value);
-  const apply = () => {
-    const dark = matchMedia(${JSON.stringify(systemDark)}).matches;
-    (${applyTheme.toString()})((${resolveTheme.toString()})(preference, dark), ${JSON.stringify(appColors)});
-  };
-  apply();
-  if (document.readyState === "loading") {
-    const observer = new MutationObserver(() => {
-      if (!document.querySelector("link[rel=manifest]")) return;
-      apply();
-    });
-    observer.observe(document.head, { childList: true });
-    document.addEventListener("DOMContentLoaded", () => { apply(); observer.disconnect(); }, { once: true });
-  }
+  const dark = matchMedia(${JSON.stringify(systemDark)}).matches;
+  (${applyTheme.toString()})((${resolveTheme.toString()})(preference, dark), ${JSON.stringify(appColors)});
 })();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: beforePaint }} /></head>
+      <head>
+        <link id="arc-manifest" rel="manifest" href="/manifest.webmanifest" suppressHydrationWarning />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={appColors.light.theme} suppressHydrationWarning />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={appColors.dark.theme} suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
+      </head>
       <body><InstallSupport>{children}</InstallSupport></body>
     </html>
   );

@@ -18,6 +18,6 @@ export function applyTheme(theme: "light" | "dark", colors: typeof appColors) {
   for (const meta of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) {
     meta.content = colors[theme].theme;
   }
-  const manifest = document.querySelector<HTMLLinkElement>("link[rel=manifest]");
+  const manifest = document.querySelector<HTMLLinkElement>("#arc-manifest");
   if (manifest) manifest.href = theme === "dark" ? "/manifest-dark.webmanifest" : "/manifest.webmanifest";
 }
