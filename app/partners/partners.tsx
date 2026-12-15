@@ -93,10 +93,12 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
     reading.current?.abort();
     const controller = new AbortController();
     reading.current = controller;
-    setLoadError("");
     try {
       const data = await loadPartners(client, controller.signal);
-      if (!controller.signal.aborted) setDashboard(data);
+      if (!controller.signal.aborted) {
+        setLoadError("");
+        setDashboard(data);
+      }
     } catch (cause) {
       if (controller.signal.aborted) return;
       setDashboard(undefined);
