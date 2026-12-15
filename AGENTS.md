@@ -13,10 +13,12 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - [x] Welcome and replayable tour.
 - [x] Install on phone.
 - [x] Simple accountability partner.
+- [x] Interface refresh part 1 is live. It covers the design system, light and dark themes, logo, and navigation.
+- [x] Interface refresh part 2 is live. The public home page is at `/`, email-code sign-in is at `/sign-in`, and Today remains the signed-in dashboard.
 
-## Release order
+## Release plan
 
-1. Interface design refresh (last). Part 1 covers the design system, theme, logo, and navigation. Part 2 adds the public home page at `/` and moves email-code sign-in to `/sign-in` for review.
+The planned First Arc release is complete.
 
 Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
 
@@ -30,7 +32,6 @@ Old planned totals can change when plans are edited because previous schedule ve
 - Partners may only ever see these progress fields: display name (or "Partner"), current streak, this week's counts (done, partly done, skipped, not checked in), and the date of the last check-in. Progress uses the owner's saved time zone. Goals, activities, notes, reviews, settings, and email addresses stay private.
 - Cheers are limited to three per partner per day and use these presets only: "Keep going!", "Proud of you!", "You've got this!", "Great streak!", and "Nice work this week!". No free text, emails, or push notifications.
 - This feature excludes chat, public profiles, user search, groups, leaderboards, sharing goal names, and AI.
-- The interface design refresh comes last. Optional AI help is on hold.
 
 ## Stack and data
 
