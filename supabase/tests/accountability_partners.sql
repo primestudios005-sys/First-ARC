@@ -172,8 +172,9 @@ $$;
 
 select pg_temp.sign_in(1);
 select public.create_partner_invite();
-do $ begin
-  assert public.delete_first_arc_account(pg_temp.member(1), 'DELETE'); end; $$;
+do $$ begin
+  assert public.delete_first_arc_account(pg_temp.member(1), 'DELETE');
+end; $$;
 reset role;
 do $$ begin
   assert not exists (select 1 from public.partner_invites where owner_id = pg_temp.member(1)), 'Invites cascade';
