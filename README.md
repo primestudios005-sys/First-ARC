@@ -185,3 +185,13 @@ Use the **Install First Arc** section in Help. On Android, Chrome offers its own
 Test from the HTTPS Vercel preview. Open the installed icon, sign in, close and reopen the app, then sign out. Check that the app opens without browser tabs and that sign-out survives reopening. With the app installed, turn off your connection and reload to see the offline message. First Arc needs an internet connection for your planner. The service worker never caches app pages, API calls, or user data.
 
 The install manifest and viewport theme share `app/pwa/config.ts`. The icons in `public/icons` use the arc and arrow from the existing logo. No migration is needed.
+
+## Accountability partner database
+
+Run [the accountability partner migration](supabase/migrations/20261215120000_accountability_partners.sql) once after the earlier migrations, including Account Settings and Welcome and Tour. It can run before the Partners screen ships. Run the rollback-only integration test on a disposable database with all migrations applied.
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/accountability_partners.sql
+```
+
+Partner summaries use the owner's saved time zone, with UTC when no fixed zone has been saved. Weeks begin on Monday. The weekly summary counts missed fixed slots through the owner's local date. Flexible weekly targets have no fixed missed slots. Invites expire after seven days. Five failed guesses trigger a one-hour window limit, and the three-cheer daily limit per recipient resets at midnight UTC.
