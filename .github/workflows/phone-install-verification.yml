@@ -1,0 +1,19 @@
+name: Phone installation verification
+on:
+  push:
+    branches: [codex/phone-install]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@11.25.0 install --no-frozen-lockfile
+      - run: npx --yes pnpm@11.25.0 test
+      - run: npx --yes pnpm@11.25.0 lint
+      - run: npx --yes pnpm@11.25.0 build
+        if: success() || failure()
