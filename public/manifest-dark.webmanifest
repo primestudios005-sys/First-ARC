@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "First Arc",
+  "short_name": "First Arc",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "fullscreen",
+  "theme_color": "#0B0C0F",
+  "background_color": "#0B0C0F",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

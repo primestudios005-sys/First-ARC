@@ -10,17 +10,17 @@ export default function HelpPage() {
     <PlannerPage current="/help">
       <h1 className="mb-5 text-3xl font-semibold">Help</h1>
       <div className="space-y-4">
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">How First Arc works</h2>
           <p>Set a goal, then plan activities that help you reach it. Open Today to see what’s due and check in. Use Week to compare your plan with what you did and think about what to change.</p>
           <p>New accounts can follow a short welcome guide. You can skip it and replay the navigation tour whenever you want.</p>
           <Link href="/tour" className="inline-flex min-h-11 items-center underline">Replay the tour</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Sign in</h2>
           <p>Enter your email address and use the one-time code in your inbox. If the code expires, request a new one.</p>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Today</h2>
           <p>Overdue shows active activities with a deadline that has passed, oldest deadline first. Due today shows what’s scheduled or due on your local date.</p>
           <p>Tap an activity to edit it. A habit with a weekly target appears each day as a reminder of that target.</p>
@@ -30,43 +30,43 @@ export default function HelpPage() {
           <p>When a date has passed or a recent habit day was missed, open Want to adjust your plan? on Today. Pick a new date, keep fewer repeat days, lower a weekly target, or set an activity aside. Find set-aside activities under Archived. Your saved check-ins stay in place.</p>
           <Link href="/today" className="inline-flex min-h-11 items-center underline">Open today</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Goals</h2>
           <p>Add a goal, then add milestones to break it into smaller steps. The progress arc shows the share of milestones you’ve completed. Use the filters to find goals you completed or archived.</p>
           <Link href="/goals" className="inline-flex min-h-11 items-center underline">Open goals</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Activities</h2>
           <p>Choose Add activity and pick a task, habit, course, or video. Link it to a goal or leave it as a standalone activity.</p>
           <p>Habits can repeat daily, on chosen days, or a set number of times each week. Weeks start on Monday.</p>
           <p>For a video, paste the link, open it from its card, and mark it watched when you finish. Use the filters to find completed and archived activities.</p>
           <Link href="/activities" className="inline-flex min-h-11 items-center underline">Open activities</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Week</h2>
           <p>See planned activities and separate counts for Done, Partly done, Skipped, and Not checked in. Compare Monday to Sunday by day, or look at each goal and activities with no goal.</p>
           <p>Flexible habits have weekly targets instead of fixed days. Use Previous week to look back and This week to return. Earlier planned totals are estimates based on your current schedules, while check-ins keep their recorded dates and outcomes.</p>
           <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
-        <section id="partners" className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section id="partners" className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Partners</h2>
           <p>Create an invite code and share it with a friend, or enter a code they gave you. Each code works once and expires after seven days. You can cancel your own code or have up to five partners.</p>
           <p>Partners see your display name, current streak, four check-in counts for the week, and the date of your last check-in. Goals, activities, notes, reviews, settings, and email addresses stay private. Remove a partner to stop sharing progress on both sides.</p>
           <p>Choose a preset cheer and tap Send cheer. You can send three cheers to each partner per day. The limit resets at midnight UTC. Received cheers appear newest first in Partners.</p>
           <Link href="/partners" className="inline-flex min-h-11 items-center underline">Open partners</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Email reminders</h2>
           <p>Turn on a daily email to your sign-in address and choose a local time. A fixed account time zone also applies to reminders. Otherwise, reminders use the time zone saved in their own preferences. To stop reminders, clear the checkbox and save.</p>
           <Link href="/reminders" className="inline-flex min-h-11 items-center underline">Open email reminders</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Settings</h2>
           <p>Manage your display name, time zone, and email reminders. A fixed account time zone applies to your planner. Download a JSON copy of your data from Your data. To permanently delete the account and its data, open Delete my account and type DELETE to confirm.</p>
           <Link href="/settings" className="inline-flex min-h-11 items-center underline">Open settings</Link>
         </section>
-        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Install First Arc</h2>
           <p><strong>iPhone (Safari)</strong> Tap Share, then Add to Home Screen. If you see Open as Web App, turn it on and tap Add. Open First Arc from its icon. You may need to sign in again inside the app.</p>
           <p><strong>Android (Chrome)</strong> Use Install First Arc below if it appears. Otherwise, open Chrome’s menu, choose Install app or Add to Home screen, then follow the prompts.</p>

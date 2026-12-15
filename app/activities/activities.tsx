@@ -162,8 +162,8 @@ export default function Activities() {
           onClick={() => { setEditor("new"); setDeleteId(undefined); setError(""); }}>Add activity</button>
       </div>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with activities <span aria-hidden="true">?</span></summary>
-        <div className="space-y-2 pb-2 text-silver">
+        <summary className="min-h-11 arc-help py-2.5">Help with activities <span aria-hidden="true">?</span></summary>
+        <div className="space-y-2 pb-2 text-muted">
           <p>Choose Add activity, pick a type, and enter a title and start date. You can link it to a goal or leave it on its own.</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>A task is something you do once, with a due date if you need one.</li>
@@ -194,7 +194,7 @@ export default function Activities() {
         </label>
       </fieldset>
       {notice && <p role="status" className="mb-4">{notice}</p>}
-      {error && <p role="alert" className="mb-4 border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="mb-4 border-l-2 border-accent pl-3">{error}</p>}
       {loadError && (
         <div className={panel}><p role="alert">{readError}</p>
           <button className={`mt-3 ${button}`} onClick={() => { setLoadError(false); setRevision((value) => value + 1); }}>Try again</button>
@@ -217,17 +217,17 @@ export default function Activities() {
           const url = activity.url ? webUrl(activity.url) : null;
           return (
             <li key={activity.id} className={panel}>
-              <p className="break-words text-sm text-silver">{types[activity.type]}{linkedGoal ? ` · ${linkedGoal.title}` : ""}</p>
+              <p className="break-words text-sm text-muted">{types[activity.type]}{linkedGoal ? ` · ${linkedGoal.title}` : ""}</p>
               <h2 className="mt-1 text-xl font-semibold [overflow-wrap:anywhere]">{activity.title}</h2>
-              {activity.notes && <p className="mt-2 whitespace-pre-wrap text-silver [overflow-wrap:anywhere]">{activity.notes}</p>}
-              <p className="mt-2 text-sm text-silver">
+              {activity.notes && <p className="mt-2 whitespace-pre-wrap text-muted [overflow-wrap:anywhere]">{activity.notes}</p>}
+              <p className="mt-2 text-sm text-muted">
                 Starts {displayDate(activity.start_date)}
                 {activity.scheduled_time && ` at ${activity.scheduled_time.slice(0, 5)}`}
                 {activity.end_date && ` · Ends ${displayDate(activity.end_date)}`}
                 {activity.due_date && ` · Due ${displayDate(activity.due_date)}`}
               </p>
-              {activity.type === "habit" && <p className="mt-1 text-sm text-silver">{habitSchedule(activity)}</p>}
-              {activity.provider && <p className="mt-1 break-words text-sm text-silver">{activity.provider}</p>}
+              {activity.type === "habit" && <p className="mt-1 text-sm text-muted">{habitSchedule(activity)}</p>}
+              {activity.provider && <p className="mt-1 break-words text-sm text-muted">{activity.provider}</p>}
               <div className="mt-4 flex flex-wrap gap-2">
                 {url && <a className={button} href={url} target="_blank" rel="noreferrer">
                   {activity.type === "video" ? "Open video" : "Open course"}
@@ -255,7 +255,7 @@ export default function Activities() {
                 <button className={button} disabled={busy || !!editing} onClick={() => setDeleteId(activity.id)}>Delete</button>
               </div>
               {deleteId === activity.id && (
-                <div className="mt-4 space-y-3 border-t border-silver/20 pt-4">
+                <div className="mt-4 space-y-3 border-t border-line pt-4">
                   <p>Delete this activity permanently?</p>
                   <div className="flex flex-wrap gap-2">
                     <button className={primary} disabled={busy} onClick={async () => {

@@ -1,38 +1,64 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandLogo } from "./brand-logo";
+import { Icon } from "./icons";
+import { plannerLinks } from "./navigation";
+import { ThemeToggle } from "./theme";
 
-import { plannerLinks as links } from "./navigation";
+type Href = (typeof plannerLinks)[number]["href"];
+
+function PlannerLinks({ current, tour, mobile = false }: { current?: Href; tour?: Href; mobile?: boolean }) {
+  return plannerLinks.map(({ title, href, icon }) => {
+    if (mobile && !icon) return null;
+    const selected = tour ? (href === tour ? "step" : undefined) : (current === href ? "page" : undefined);
+    const className = `arc-nav-item ${mobile ? "min-w-0 flex-col px-0.5 py-1.5" : "px-2 lg:px-3"}`;
+    const contents = <>{mobile && icon && <Icon name={icon} />}<span>{title}</span></>;
+    return tour
+      ? <span key={href} aria-current={selected} className={className}>{contents}</span>
+      : <Link key={href} href={href} aria-current={selected} className={className}>{contents}</Link>;
+  });
+}
 
 export default function PlannerPage({ current, tour, children }: {
-  tour?: (typeof links)[number]["href"];
-  current?: (typeof links)[number]["href"];
+  tour?: Href;
+  current?: Href;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto min-h-dvh max-w-2xl px-5 py-6 pb-28 sm:px-8">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <Link href="/" className="inline-flex min-h-11 items-center" aria-label="First Arc account">
-          <Image src="/brand/first-arc.png" alt="First Arc" width={2100} height={960} className="h-auto w-24" />
-        </Link>
-        <Link href="/" className="inline-flex min-h-11 items-center px-2 text-silver">Account</Link>
+    <>
+      <header className="border-b border-line bg-background">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Link href="/" className="flex min-h-11 shrink-0 items-center rounded-sm" aria-label="First Arc account">
+            <BrandLogo className="w-24 lg:w-28" />
+          </Link>
+          <nav aria-label="Planner" className="hidden min-w-0 items-center gap-1 md:flex">
+            <PlannerLinks current={current} tour={tour} />
+          </nav>
+          <div className="flex shrink-0 items-center gap-1">
+            <details className="group relative md:hidden">
+              <summary aria-current={tour === "/help" ? "step" : current === "/help" ? "page" : undefined}
+                className="arc-quiet list-none aria-[current]:font-semibold aria-[current]:underline [&::-webkit-details-marker]:hidden">
+                Account
+              </summary>
+              <div className="absolute right-0 z-20 min-w-36 rounded-sm border border-line bg-background p-1">
+                <Link href="/" className="arc-quiet flex">Account</Link>
+                <Link href="/settings" className="arc-quiet flex">Settings</Link>
+                <Link href="/help" className="arc-quiet flex">Help</Link>
+              </div>
+            </details>
+            <Link href="/" className="arc-quiet hidden md:inline-flex">Account</Link>
+            <ThemeToggle />
+          </div>
+        </div>
       </header>
-      {children}
-      <nav aria-label="Planner" className="fixed inset-x-0 bottom-0 z-10 border-t border-silver/20 bg-panel pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-2xl">
-          {links.map(({ title, href }) => tour ? (
-            <span key={href} aria-current={href === tour ? "step" : undefined}
-              className={`flex min-h-14 flex-1 items-center justify-center border-t-2 px-1 text-xs sm:text-base ${href === tour ? "border-crimson bg-crimson/15 font-semibold text-ink" : "border-transparent text-silver"}`}>
-              {title}
-            </span>
-          ) : (
-            <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
-              className="flex min-h-14 flex-1 items-center justify-center border-t-2 border-transparent px-1 text-xs text-silver sm:text-base aria-[current=page]:border-crimson aria-[current=page]:font-semibold aria-[current=page]:text-ink">
-              {title}
-            </Link>
-          ))}
+      <main className="mx-auto min-h-[calc(100dvh-4rem)] max-w-3xl px-5 pb-28 pt-7 sm:px-8 md:pb-12 md:pt-10">
+        {children}
+      </main>
+      <nav aria-label="Planner" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-1">
+          <PlannerLinks current={current} tour={tour} mobile />
         </div>
       </nav>
-    </main>
+    </>
   );
 }

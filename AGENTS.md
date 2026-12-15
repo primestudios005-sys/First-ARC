@@ -12,11 +12,11 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - [x] Help for shipped features.
 - [x] Welcome and replayable tour.
 - [x] Install on phone.
+- [x] Simple accountability partner.
 
 ## Release order
 
-1. Simple accountability partner (current). Database, screen, Help, and tour are ready for preview testing.
-2. Interface design refresh (last).
+1. Interface design refresh (last). Part 1 covers the design system, theme, logo, and navigation.
 
 Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
 
@@ -43,10 +43,10 @@ Old planned totals can change when plans are edited because previous schedule ve
 
 ## Design
 
-- Mobile-first, dark, and minimal. Background #0A0A0C, panels #131418, text #EEF0F3, silver #C9CDD3, crimson #B3121E.
-- Use the existing logo in `public/brand`, sharp corners, large controls, readable contrast, and plain sentence-case wording.
-- After the interface design refresh, update the app icon and theme colours to match.
-- Bottom navigation is Today, Goals, Activities, Week, Partners, and Help.
+- Mobile-first, minimal, and accessible. Use the light and dark CSS tokens in `app/globals.css` and Inter.
+- Use `public/brand/first-arc.png` as the source artwork. The interface uses the corresponding light and dark SVGs. Keep the SVGs and install icons aligned with that artwork.
+- Use thin borders, modest corner radii, 44px controls, and plain sentence-case wording.
+- On phones, the bottom navigation shows Today, Goals, Activities, Week, and Partners, with Help under Account. On desktop all six links are in the header.
 
 ## Working rules
 

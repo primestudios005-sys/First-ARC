@@ -12,6 +12,8 @@ import { addDays, mondayOf, summarizeWeek, type Totals } from "../planning";
 const dateRange = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", dateStyle: "medium" });
 const dayLabel = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
 const midnight = (date: string) => new Date(date + "T00:00:00Z");
+const outcomeColors: Record<string, string> = { done: "text-done", partly_done: "text-partly", skipped: "text-skipped" };
+
 const labels = [
   ["planned", "Planned"], ["done", "Done"], ["partly_done", "Partly done"],
   ["skipped", "Skipped"], ["notCheckedIn", "Not checked in"],
@@ -21,9 +23,9 @@ function Counts({ totals }: { totals: Totals }) {
   return (
     <dl className="mt-3 grid grid-cols-5 gap-1 text-sm sm:gap-3">
       {labels.map(([key, label]) => (
-        <div key={key} className="min-w-0 border-t border-silver/25 pt-2">
-          <dt className="text-xs leading-tight text-silver sm:text-sm">{label}</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums">{totals[key]}</dd>
+        <div key={key} className="min-w-0 border-t border-line pt-2">
+          <dt className="text-xs leading-tight text-muted sm:text-sm">{label}</dt>
+          <dd className={`mt-1 text-lg font-semibold tabular-nums ${outcomeColors[key] ?? ""}`}>{totals[key]}</dd>
         </div>
       ))}
     </dl>
@@ -72,8 +74,8 @@ export default function Week() {
     <>
       <h1 className="mb-4 text-3xl font-semibold">Week</h1>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with week <span aria-hidden="true">?</span></summary>
-        <div className="space-y-2 pb-2 text-silver">
+        <summary className="min-h-11 arc-help py-2.5">Help with week <span aria-hidden="true">?</span></summary>
+        <div className="space-y-2 pb-2 text-muted">
           <p>Compare what you planned with your check-ins from Monday to Sunday. Check-ins count on the day you recorded them, even when the activity was planned for another day.</p>
           <p>Flexible habits have weekly targets and use no fixed day slots. Not checked in counts planned days through today, plus unrecorded flexible slots after a week ends.</p>
         </div>
@@ -88,7 +90,7 @@ export default function Week() {
       ) : (
         <>
           <div className={`mb-4 ${panel}`}>
-            <p className="text-sm text-silver">{historical ? "Earlier week" : "This week"}</p>
+            <p className="text-sm text-muted">{historical ? "Earlier week" : "This week"}</p>
             <h2 className="mt-1 text-xl font-semibold" aria-live="polite">
               {dateRange.formatRange(midnight(monday), midnight(sunday))}
             </h2>
@@ -103,7 +105,7 @@ export default function Week() {
               </>}
             </div>
           </div>
-          <p className="mb-5 text-sm text-silver">
+          <p className="mb-5 text-sm text-muted">
             Planned totals use your current schedules and goal links. Earlier weeks are estimates. Saved check-ins keep their recorded dates and outcomes.
           </p>
           {client && <WeeklyReview key={`${owner}:${monday}`} client={client} owner={owner} monday={monday} />}
@@ -151,7 +153,7 @@ export default function Week() {
                     {summary.targets.map(({ id, title, goalTitle, totals, unlogged }) => (
                       <li className={panel} key={id}>
                         <h3 className="font-semibold [overflow-wrap:anywhere]">{title}</h3>
-                        <p className="mt-1 text-sm text-silver">{goalTitle} · {totals.planned} {totals.planned === 1 ? "time" : "times"} this week</p>
+                        <p className="mt-1 text-sm text-muted">{goalTitle} · {totals.planned} {totals.planned === 1 ? "time" : "times"} this week</p>
                         <Counts totals={{ ...totals, notCheckedIn: unlogged }} />
                       </li>
                     ))}

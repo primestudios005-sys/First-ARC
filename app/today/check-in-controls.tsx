@@ -49,9 +49,9 @@ export default function CheckInControls({ activity, entry, onChange }: {
   }
 
   return (
-    <div className="space-y-3 border-t border-silver/20 px-4 pb-4 pt-3 sm:px-6">
+    <div className="space-y-3 border-t border-line px-4 pb-4 pt-3 sm:px-6">
       {entry && !draft && (
-        <div className="space-y-2 text-silver">
+        <div className="space-y-2 text-muted">
           <p className="font-semibold text-ink">{checkInLabels[entry.status]}</p>
           {entry.note && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{entry.note}</p>}
           {entry.learned && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]"><strong>Learned</strong> {entry.learned}</p>}
@@ -60,7 +60,7 @@ export default function CheckInControls({ activity, entry, onChange }: {
       {(!entry || draft) ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label={`Check-in options for ${activity.title}`}>
           {Object.entries(checkInLabels).map(([status, label]) => (
-            <button key={status} className={`${button} aria-pressed:border-silver aria-pressed:bg-silver aria-pressed:text-background`}
+            <button key={status} className={`${button} ${{ done: "text-done", partly_done: "text-partly", skipped: "text-skipped" }[status]}`}
               disabled={pending} aria-pressed={draft === status}
               onClick={() => choose(status as CheckInStatus)}>{label}</button>
           ))}
@@ -75,12 +75,12 @@ export default function CheckInControls({ activity, entry, onChange }: {
       )}
       {draft && (
         <form className="space-y-3" onSubmit={submit}>
-          <label className="block space-y-1">Note <span className="text-silver">(optional)</span>
+          <label className="block space-y-1">Note <span className="text-muted">(optional)</span>
             <textarea className={field} rows={2} maxLength={2000} disabled={pending}
               value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           {asksLearning && (
-            <label className="block space-y-1">What did you learn? <span className="text-silver">(optional)</span>
+            <label className="block space-y-1">What did you learn? <span className="text-muted">(optional)</span>
               <textarea className={field} rows={2} maxLength={2000} disabled={pending}
                 value={learned} onChange={(event) => setLearned(event.target.value)} />
             </label>
@@ -92,7 +92,7 @@ export default function CheckInControls({ activity, entry, onChange }: {
           </div>
         </form>
       )}
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
     </div>
   );
 }

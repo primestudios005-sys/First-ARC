@@ -96,7 +96,7 @@ function WelcomeFlow({ client, owner }: { client: SupabaseClient; owner: string 
         {step ? (
           <>
             <section className={`${panel} space-y-3`}>
-              <p className="text-sm text-silver">Welcome · {step === "intro" ? 1 : step === "guide" ? 2 : 3} of 3</p>
+              <p className="text-sm text-muted">Welcome · {step === "intro" ? 1 : step === "guide" ? 2 : 3} of 3</p>
               <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold">{title}</h1>
               {step === "intro" && <p>First Arc helps you make a plan for what you want to learn or achieve, then check in as you go.</p>}
               {step === "guide" && <p>Set a goal and plan activities that move you toward it. Open Today to see what needs your attention and check in. Use Week to see how things went.</p>}
@@ -109,7 +109,7 @@ function WelcomeFlow({ client, owner }: { client: SupabaseClient; owner: string 
                 <button className={button} onClick={skip}>Skip for now</button>
               </div>
             </section>
-            {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+            {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
             {step === "goal" && <GoalForm busy={busy} onSave={saveGoal} onCancel={startTour} cancelLabel="Skip adding a goal" />}
             {step === "activity" && goal && (
               <ActivityForm goals={[goal]} defaultGoalId={goal.id} today={today ?? undefined} busy={busy}

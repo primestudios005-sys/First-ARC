@@ -1,11 +1,104 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: var(--first-arc-background);
-  --color-panel: #131418;
-  --color-ink: #eef0f3;
-  --color-silver: #c9cdd3;
-  --color-crimson: #b3121e;
+:root {
+  color-scheme: light;
+  --arc-background: #FFFFFF;
+  --arc-surface: #F6F7F9;
+  --arc-border: #E3E5EA;
+  --arc-control: #858B98;
+  --arc-text: #14161B;
+  --arc-muted: #5B616E;
+  --arc-silver: #C9CCD3;
+  --arc-fill: #B21218;
+  --arc-hover: #8E0E13;
+  --arc-accent: #B21218;
+  --arc-accent-ink: #B21218;
+  --arc-on-fill: #FFFFFF;
+  --arc-done: #345849;
+  --arc-partly: #6B532B;
+  --arc-skipped: #675269;
 }
 
-:root { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --arc-background: #0B0C0F;
+  --arc-surface: #14161B;
+  --arc-border: #262A31;
+  --arc-control: #6D7480;
+  --arc-text: #F2F3F5;
+  --arc-muted: #9AA0AB;
+  --arc-accent: #E0343B;
+  --arc-accent-ink: #F26970;
+  --arc-done: #A2C4B3;
+  --arc-partly: #DBC195;
+  --arc-skipped: #CEB5D0;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), Arial, sans-serif;
+  --color-background: var(--arc-background);
+  --color-panel: var(--arc-surface);
+  --color-line: var(--arc-border);
+  --color-control: var(--arc-control);
+  --color-ink: var(--arc-text);
+  --color-muted: var(--arc-muted);
+  --color-silver: var(--arc-silver);
+  --color-crimson: var(--arc-fill);
+  --color-crimson-hover: var(--arc-hover);
+  --color-accent: var(--arc-accent);
+  --color-accent-ink: var(--arc-accent-ink);
+  --color-on-accent: var(--arc-on-fill);
+  --color-done: var(--arc-done);
+  --color-partly: var(--arc-partly);
+  --color-skipped: var(--arc-skipped);
+  --radius-sm: 0.625rem;
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply tracking-tight; }
+  a, button, summary { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--arc-accent);
+    outline-offset: 3px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    min-height: 44px;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--arc-muted); }
+  dialog { @apply rounded-sm border border-line bg-panel p-5 text-ink; }
+  dialog::backdrop { background: color-mix(in srgb, var(--arc-text) 20%, transparent); }
+  a.underline { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+}
+
+@layer components {
+  .arc-primary { @apply inline-flex min-h-11 items-center justify-center rounded-sm bg-crimson px-4 py-2 font-semibold text-on-accent hover:bg-crimson-hover disabled:cursor-default disabled:opacity-50; }
+  .arc-secondary { @apply inline-flex min-h-11 items-center justify-center rounded-sm border border-control px-3 py-2 hover:bg-panel disabled:cursor-default disabled:opacity-50; }
+  .arc-secondary[aria-pressed="true"] { @apply border-accent bg-panel font-semibold underline decoration-2 underline-offset-4; }
+  .arc-input { @apply block min-h-11 w-full min-w-0 rounded-sm border border-control bg-background px-3 py-2 text-ink; }
+  .arc-card { @apply rounded-sm border border-line bg-panel p-4 sm:p-6; }
+  .arc-quiet { @apply inline-flex min-h-11 items-center rounded-sm px-2 text-muted underline-offset-4 hover:text-ink hover:underline; }
+  .arc-note { @apply rounded-sm border border-line bg-panel px-4 py-3 text-muted; }
+  .arc-help { @apply cursor-pointer text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline; }
+  .arc-nav-item { @apply flex min-h-11 items-center justify-center gap-1 rounded-sm border-2 border-transparent text-center text-xs font-medium text-muted hover:text-ink; }
+  .arc-nav-item[aria-current] { @apply border-current font-semibold text-ink; }
+  .arc-logo-dark { display: none; }
+  [data-theme="dark"] .arc-logo-light { display: none; }
+  [data-theme="dark"] .arc-logo-dark { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

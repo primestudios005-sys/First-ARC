@@ -59,8 +59,8 @@ function ReminderForm({ client, owner, initial, accountZone }: {
                 onChange={(event) => edit({ remind_at: event.target.value })} />
             </label>
             <div className="space-y-2">
-              <p className="text-silver">Time zone: <span className="text-ink">{(accountZone ?? draft.time_zone).replaceAll("_", " ")}</span></p>
-              <Link className="inline-flex min-h-11 items-center text-silver underline" href="/settings">Manage account time zone</Link>
+              <p className="text-muted">Time zone: <span className="text-ink">{(accountZone ?? draft.time_zone).replaceAll("_", " ")}</span></p>
+              <Link className="inline-flex min-h-11 items-center text-muted underline" href="/settings">Manage account time zone</Link>
               {!accountZone && <button type="button" className={button}
                 onClick={() => edit({ time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}>
                 Use this device’s time zone
@@ -70,8 +70,8 @@ function ReminderForm({ client, owner, initial, accountZone }: {
         )}
       </fieldset>
       <button className={primary} disabled={busy}>{busy ? "Saving…" : "Save preferences"}</button>
-      {notice && <p role="status" className="text-silver">{notice}</p>}
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {notice && <p role="status" className="text-muted">{notice}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
     </form>
   );
 }
@@ -122,10 +122,10 @@ export default function ReminderSettings({ preview }: { preview: boolean }) {
     <>
       <h1 className="mb-4 text-3xl font-semibold">Email reminders</h1>
       <details className={`mb-5 ${panel} py-2`}>
-        <summary className="min-h-11 cursor-pointer py-2.5">Help with email reminders <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-silver">Choose a time for a daily email to your sign-in address. An account time zone overrides the reminder time zone. Otherwise, reminders use the time zone saved here. To stop emails, clear the checkbox and save.</p>
+        <summary className="min-h-11 arc-help py-2.5">Help with email reminders <span aria-hidden="true">?</span></summary>
+        <p className="pb-2 text-muted">Choose a time for a daily email to your sign-in address. An account time zone overrides the reminder time zone. Otherwise, reminders use the time zone saved here. To stop emails, clear the checkbox and save.</p>
       </details>
-      {preview && <p className="mb-4 text-sm text-silver">This preview saves preferences. Email delivery is disabled here.</p>}
+      {preview && <p className="mb-4 text-sm text-muted">This preview saves preferences. Email delivery is disabled here.</p>}
       {client === null || owner === null ? (
         <div className={panel}><p className="mb-4">Sign in to manage your email reminders.</p>
           <Link className={primary} href="/">Go to sign-in</Link></div>

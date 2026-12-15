@@ -2,7 +2,7 @@ import { deepEqual, equal, match } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { appManifest, appThemeColor, appleTouchIcon } from "../app/pwa/config.ts";
+import { appColors, appManifest, appleTouchIcon } from "../app/pwa/config.ts";
 
 const root = new URL("../public/", import.meta.url);
 
@@ -18,8 +18,8 @@ test("manifest opens Today in a full-screen First Arc app with the shared theme"
   equal(appManifest.start_url, "/today");
   equal(appManifest.scope, "/");
   equal(appManifest.display, "fullscreen");
-  equal(appManifest.theme_color, appThemeColor);
-  equal(appManifest.background_color, appThemeColor);
+  equal(appManifest.theme_color, appColors.light.theme);
+  equal(appManifest.background_color, appColors.light.background);
 });
 
 test("declares real PNGs for standard, maskable, and Apple icons", () => {
@@ -31,6 +31,12 @@ test("declares real PNGs for standard, maskable, and Apple icons", () => {
     deepEqual(pngSize(src), sizes.split("x").map(Number));
   }
   deepEqual(pngSize(appleTouchIcon), [180, 180]);
+  deepEqual(pngSize("/icons/favicon.png"), [32, 32]);
+});
+
+test("dark manifest keeps the same install identity and artwork", () => {
+  const dark = JSON.parse(readFileSync(new URL("manifest-dark.webmanifest", root), "utf8"));
+  deepEqual(dark, { ...appManifest, theme_color: appColors.dark.theme, background_color: appColors.dark.background });
 });
 
 function worker(fetch) {

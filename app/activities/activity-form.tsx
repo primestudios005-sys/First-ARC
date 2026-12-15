@@ -26,10 +26,10 @@ export type ActivityFields = {
 };
 export type Activity = ActivityFields & { id: string; status: Status };
 
-export const field = "block min-h-11 w-full min-w-0 rounded-sm border border-silver/40 bg-background px-3 py-2";
-export const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-silver/35 px-3 py-2 disabled:opacity-50";
-export const primary = "inline-flex min-h-11 items-center justify-center rounded-sm bg-crimson px-4 py-2 font-semibold disabled:opacity-50";
-export const panel = "rounded-sm border border-silver/20 bg-panel p-4 sm:p-6";
+export const field = "arc-input";
+export const button = "arc-secondary";
+export const primary = "arc-primary";
+export const panel = "arc-card";
 
 function localToday() {
   const date = new Date();
@@ -111,28 +111,28 @@ export default function ActivityForm({ activity, goals, busy, today, onCancel, o
             {Object.entries(types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="block space-y-1">Goal <span className="text-silver">(optional)</span>
+        <label className="block space-y-1">Goal <span className="text-muted">(optional)</span>
           <select name="goal_id" className={field} defaultValue={activity ? activity.goal_id ?? "" : defaultGoalId ?? ""}>
             <option value="">No goal</option>
             {goals.map((goal) => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
           </select>
         </label>
-        <label className="block space-y-1">Notes <span className="text-silver">(optional)</span>
+        <label className="block space-y-1">Notes <span className="text-muted">(optional)</span>
           <textarea name="notes" className={field} rows={3} defaultValue={activity?.notes ?? ""} />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block min-w-0 space-y-1">Start date
             <input name="start_date" className={field} type="date" min="0001-01-01" max="9999-12-31" required defaultValue={activity?.start_date ?? today ?? localToday()} />
           </label>
-          <label className="block min-w-0 space-y-1">End date <span className="text-silver">(optional)</span>
+          <label className="block min-w-0 space-y-1">End date <span className="text-muted">(optional)</span>
             <input name="end_date" className={field} type="date" min="0001-01-01" max="9999-12-31" defaultValue={activity?.end_date ?? ""} />
           </label>
         </div>
-        <label className="block space-y-1">Time of day <span className="text-silver">(optional)</span>
+        <label className="block space-y-1">Time of day <span className="text-muted">(optional)</span>
           <input name="scheduled_time" className={field} type="time" defaultValue={activity?.scheduled_time?.slice(0, 5) ?? ""} />
         </label>
         {type === "task" && (
-          <label className="block space-y-1">Due date <span className="text-silver">(optional)</span>
+          <label className="block space-y-1">Due date <span className="text-muted">(optional)</span>
             <input name="due_date" className={field} type="date" min="0001-01-01" max="9999-12-31" defaultValue={activity?.due_date ?? ""} />
           </label>
         )}
@@ -170,7 +170,7 @@ export default function ActivityForm({ activity, goals, busy, today, onCancel, o
           </label>
         )}
         {type === "course" && (
-          <label className="block space-y-1">Provider <span className="text-silver">(optional)</span>
+          <label className="block space-y-1">Provider <span className="text-muted">(optional)</span>
             <input name="provider" className={field} defaultValue={activity?.provider ?? ""} />
           </label>
         )}
@@ -181,7 +181,7 @@ export default function ActivityForm({ activity, goals, busy, today, onCancel, o
           </label>
         )}
       </fieldset>
-      {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
+      {error && <p role="alert" className="border-l-2 border-accent pl-3">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button className={primary} disabled={busy}>{busy ? "Saving…" : "Save activity"}</button>
         <button className={button} type="button" disabled={busy} onClick={onCancel}>{cancelLabel}</button>
