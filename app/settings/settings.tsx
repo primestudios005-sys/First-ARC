@@ -177,6 +177,7 @@ export default function Settings() {
         <summary className="min-h-11 cursor-pointer py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
         <p className="pb-2 text-silver">Update your name or time zone, manage reminders, or download a copy of your data before deleting your account.</p>
       </details>
+      <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>
       {client === null || user === null ? <Link className={primary} href="/">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>
         : <AccountControls key={user.id} client={client} user={user} />}

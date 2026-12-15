@@ -2,15 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const links = [
-  { title: "Today", href: "/today" },
-  { title: "Goals", href: "/goals" },
-  { title: "Activities", href: "/activities" },
-  { title: "Week", href: "/week" },
-  { title: "Help", href: "/help" },
-] as const;
+import { plannerLinks as links } from "./navigation";
 
-export default function PlannerPage({ current, children }: {
+export default function PlannerPage({ current, tour, children }: {
+  tour?: (typeof links)[number]["href"];
   current?: (typeof links)[number]["href"];
   children: ReactNode;
 }) {
@@ -25,7 +20,12 @@ export default function PlannerPage({ current, children }: {
       {children}
       <nav aria-label="Planner" className="fixed inset-x-0 bottom-0 z-10 border-t border-silver/20 bg-panel pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-2xl">
-          {links.map(({ title, href }) => (
+          {links.map(({ title, href }) => tour ? (
+            <span key={href} aria-current={href === tour ? "step" : undefined}
+              className={`flex min-h-14 flex-1 items-center justify-center border-t-2 px-1 text-xs sm:text-base ${href === tour ? "border-crimson bg-crimson/15 font-semibold text-ink" : "border-transparent text-silver"}`}>
+              {title}
+            </span>
+          ) : (
             <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
               className="flex min-h-14 flex-1 items-center justify-center border-t-2 border-transparent px-1 text-xs text-silver sm:text-base aria-[current=page]:border-crimson aria-[current=page]:font-semibold aria-[current=page]:text-ink">
               {title}

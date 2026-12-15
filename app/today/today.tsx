@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { checkOnboarding } from "../onboarding/state";
 import { useEffect, useState } from "react";
 import { button, panel, primary, types } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
@@ -39,6 +41,7 @@ function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLat
 
 export default function Today() {
   const client = useSupabase();
+  const router = useRouter();
   const [userId, setUserId] = useState<string | null>();
   const timeZone = useAccountTimeZone(client, userId);
   const today = useLocalDate(timeZone);
@@ -84,6 +87,20 @@ export default function Today() {
     });
     return () => controller.abort();
   }, [client, userId, today, revision]);
+
+  useEffect(() => {
+    if (!client || !userId) return;
+    // An explicit exit from welcome or replay goes straight to Today.
+    if (new URLSearchParams(window.location.search).get("onboarding") === "done") {
+      document.getElementById("today-heading")?.focus();
+      return;
+    }
+    const controller = new AbortController();
+    void checkOnboarding(client, userId, controller.signal).then((step) => {
+      if (!controller.signal.aborted && step) router.replace("/welcome");
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [client, userId, router]);
 
   const current = result && result.owner === userId && result.date === today ? result : null;
   const reason = failure && failure.owner === userId && failure.date === today ? failure.reason : null;
@@ -156,7 +173,7 @@ export default function Today() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-3xl font-semibold">Today</h1>
+        <h1 id="today-heading" tabIndex={-1} className="text-3xl font-semibold">Today</h1>
         {userId && <Link className="inline-flex min-h-11 items-center text-sm text-silver underline underline-offset-4" href="/reminders">Email reminders</Link>}
       </div>
       <details className={`mb-5 ${panel} py-2`}>

@@ -15,7 +15,7 @@ type Goal = {
   status: Status;
   milestones: Milestone[];
 };
-type GoalValues = Pick<Goal, "title" | "reason" | "target_date">;
+export type GoalValues = Pick<Goal, "title" | "reason" | "target_date">;
 
 const statuses: { key: Status; label: string }[] = [
   { key: "active", label: "Active" },
@@ -29,8 +29,9 @@ const panel = "rounded-sm border border-silver/20 bg-panel p-4 sm:p-6";
 const readError = "Could not load goals. Check your connection and try again. If this is a new setup, apply the Goals migration in the README.";
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 
-function GoalForm({ goal, busy, onCancel, onSave }: {
+export function GoalForm({ goal, busy, onCancel, onSave, cancelLabel = "Cancel" }: {
   goal?: Goal;
+  cancelLabel?: string;
   busy: boolean;
   onCancel: () => void;
   onSave: (values: GoalValues) => void;
@@ -60,7 +61,7 @@ function GoalForm({ goal, busy, onCancel, onSave }: {
       </label>
       <div className="flex flex-wrap gap-2">
         <button className={primary} disabled={busy || !title.trim()}>{busy ? "Saving…" : "Save goal"}</button>
-        <button className={button} type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+        <button className={button} type="button" disabled={busy} onClick={onCancel}>{cancelLabel}</button>
       </div>
     </form>
   );

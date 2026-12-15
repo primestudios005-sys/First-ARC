@@ -2,30 +2,25 @@
 
 First Arc helps people bring their own growth plan, see what to do today, record what they did, and review their progress. Design for students, job seekers, workers, and self-learners who mostly use phones.
 
-## Scope
+## Product status
 
-### Phase 1
+- [x] Email one-time code sign-in and mobile navigation.
+- [x] Goals, milestones, progress arcs, and activities with video links.
+- [x] Today, check-ins, Week, and weekly reviews.
+- [x] Streaks and a gentle way to adjust plans after missed days.
+- [x] Optional reminders and account Settings.
+- [x] Help for shipped features.
 
-- Preserve Supabase email one-time code sign-in.
-- Welcome helps a new user add their first goal and activity. Add a short tour that can be skipped and replayed.
-- Goals have a title, reason, target date, and milestones. Users can add, edit, complete, archive, and delete them.
-- Activities include tasks, repeating habits, courses, and videos. Link them to goals and support scheduled days, times, and deadlines. Users can paste a video link, open it, and mark it watched.
-- Today shows due and overdue activities. Check-ins support done, partly done, or skipped, with an optional note. For study and video check-ins, ask for one thing learned.
-- Week compares planned and done by day and by goal. Weeks start Monday. Show partly done separately from done.
-- Each screen has a question-mark control explaining how to use it. Put the question mark after the label text. Keep the Help page current with shipped features. Empty states offer a next action and errors explain how to recover.
+## Release order
 
-### Phase 2
+1. Welcome and tour (this task). Implementation in this pull request. Keep this first until reviewed and merged.
+2. Install on phone.
+3. Simple accountability partner. Keep private notes visible only to their author.
+4. Interface design refresh (last).
 
-- Count a streak day when at least one scheduled activity is done or partly done. Unscheduled days do not break streaks.
-- Add a half-circle progress arc for each goal, a weekly review, and supportive ways to reschedule or reduce a plan after missed days.
-- Add optional email reminders and settings for name, time zone, reminders, data export, and account deletion.
+Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
 
-### Phase 3
-
-- Invite a partner by code. Partners can see shared progress and send preset encouragement. Keep private notes visible only to their author.
-- Add optional AI weekly task suggestions and learning questions, and make the app installable on a phone.
-
-Payments, public feeds, chat, and leaderboards are outside scope.
+Old planned totals can change when plans are edited because previous schedule versions are not stored. Recorded check-in dates and outcomes are preserved.
 
 ## Stack and data
 
@@ -39,7 +34,7 @@ Payments, public feeds, chat, and leaderboards are outside scope.
 
 - Mobile-first, dark, and minimal. Background #0A0A0C, panels #131418, text #EEF0F3, silver #C9CDD3, crimson #B3121E.
 - Use the existing logo in `public/brand`, sharp corners, large controls, readable contrast, and plain sentence-case wording.
-- Bottom navigation is Today, Goals, Week, Help. Expose destinations as they ship.
+- Bottom navigation is Today, Goals, Activities, Week, and Help.
 
 ## Working rules
 
