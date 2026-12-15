@@ -18,9 +18,11 @@ export default function SignInPage() {
           </Link>
           <SignIn />
         </section>
-        <footer className="mt-3 flex flex-wrap justify-center gap-1 text-sm">
-          <Link className="arc-quiet" href="/help">Help</Link>
-          <LegalLinks />
+        <footer className="mt-3 text-sm">
+          <nav aria-label="Sign-in footer" className="flex flex-wrap justify-center gap-1">
+            <Link className="arc-quiet" href="/help">Help</Link>
+            <LegalLinks />
+          </nav>
         </footer>
       </div>
     </main>

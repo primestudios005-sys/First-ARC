@@ -11,7 +11,7 @@ const pages = [
 ];
 
 async function checkLinks(page, container) {
-  const scope = container ? page.getByRole("navigation", { name: container, exact: true }) : page.getByRole("contentinfo");
+  const scope = page.getByRole("navigation", { name: container, exact: true });
   for (const [label, href] of [["Privacy", "/privacy"], ["Terms", "/terms"]]) {
     const link = scope.getByRole("link", { name: label, exact: true });
     await link.waitFor();
@@ -42,7 +42,7 @@ try {
         await page.goto(site);
         await checkLinks(page, "Footer");
         await page.goto(site + "/sign-in");
-        await checkLinks(page);
+        await checkLinks(page, "Sign-in footer");
         await page.goto(site + "/help");
         await checkLinks(page, "Legal");
 
