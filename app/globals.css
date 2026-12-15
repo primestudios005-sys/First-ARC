@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #0a0a0c;
+  --color-background: var(--first-arc-background);
   --color-panel: #131418;
   --color-ink: #eef0f3;
   --color-silver: #c9cdd3;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PlannerPage from "../planner-page";
+import { InstallButton } from "../pwa/install";
 
 export const metadata: Metadata = { title: "Help | First Arc" };
 
@@ -57,6 +58,12 @@ export default function HelpPage() {
           <h2 className="text-xl font-semibold">Settings</h2>
           <p>Manage your display name, time zone, and email reminders. A fixed account time zone applies to your planner. Download a JSON copy of your data from Your data. To permanently delete the account and its data, open Delete my account and type DELETE to confirm.</p>
           <Link href="/settings" className="inline-flex min-h-11 items-center underline">Open settings</Link>
+        </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Install First Arc</h2>
+          <p><strong>iPhone (Safari)</strong> Tap Share, then Add to Home Screen. If you see Open as Web App, turn it on and tap Add. Open First Arc from its icon. You may need to sign in again inside the app.</p>
+          <p><strong>Android (Chrome)</strong> Use Install First Arc below if it appears. Otherwise, open Chrome’s menu, choose Install app or Add to Home screen, then follow the prompts.</p>
+          <InstallButton />
         </section>
       </div>
     </PlannerPage>

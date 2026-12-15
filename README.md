@@ -177,3 +177,11 @@ Apply [the Welcome and Tour migration](supabase/migrations/20261215100000_welcom
 In the preview, sign in with a newly created test account. Work through the three welcome screens, add a goal and activity, and finish the tour to land on Today. With another new account, choose **Skip for now** and sign in again to confirm it stays skipped. With an existing account, verify Today opens directly. Use **Replay the tour** in Help and Settings on a phone and desktop. Try Back, Next, Skip, and keyboard Tab and Escape. Replay does not update your welcome status or planner data.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the rollback-only database tests on a disposable database with the migrations applied.
+
+## Install First Arc on a phone
+
+Use the **Install First Arc** section in Help. On Android, Chrome offers its own install prompt when available. On iPhone, open the site in Safari and add it to your Home Screen as a web app. The installed app opens Today and uses the same sign-in, sign-out, and session flow. You may need to sign in separately on iPhone.
+
+Test from the HTTPS Vercel preview. Open the installed icon, sign in, close and reopen the app, then sign out. Check that the app opens without browser tabs and that sign-out survives reopening. With the app installed, turn off your connection and reload to see the offline message. First Arc needs an internet connection for your planner. The service worker never caches app pages, API calls, or user data.
+
+The install manifest and viewport theme share `app/pwa/config.ts`. The icons in `public/icons` use the arc and arrow from the existing logo. No migration is needed.
