@@ -47,6 +47,11 @@ export default function HelpPage() {
           <p>Turn on a daily email to your sign-in address and choose a local time. First Arc saves your time zone with your preferences. To stop reminders, clear the checkbox and save.</p>
           <Link href="/reminders" className="inline-flex min-h-11 items-center underline">Open email reminders</Link>
         </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Settings</h2>
+          <p>Manage your display name, time zone, and email reminders. You can download your data as JSON or permanently delete your account.</p>
+          <Link href="/settings" className="inline-flex min-h-11 items-center underline">Open settings</Link>
+        </section>
       </div>
     </PlannerPage>
   );

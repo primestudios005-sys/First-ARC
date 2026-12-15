@@ -6,7 +6,7 @@ import { button, panel, primary, types } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
 import { calendarDate, scheduleForToday } from "./schedule";
 import { addDays, recentMissedHabitDays, type PlanChange, type WeekCheckIn } from "../planning";
-import { browserDate, useLocalDate } from "../use-local-date";
+import { browserDate, useAccountTimeZone, useLocalDate } from "../use-local-date";
 
 import { describeTodayError, loadToday, type TodayActivity } from "./load-today";
 import { loadCheckIns, splitCheckedIn, type CheckIn, type CheckInInput } from "./check-ins";
@@ -40,7 +40,8 @@ function ActivityLink({ activity, daysLate }: { activity: TodayActivity; daysLat
 export default function Today() {
   const client = useSupabase();
   const [userId, setUserId] = useState<string | null>();
-  const today = useLocalDate();
+  const timeZone = useAccountTimeZone(client, userId);
+  const today = useLocalDate(timeZone);
   const [result, setResult] = useState<{ owner: string; date: string; activities: TodayActivity[]; entries: CheckIn[]; recent: WeekCheckIn[] | null; missingGoals: boolean }>();
   const [failure, setFailure] = useState<{ owner: string; date: string; reason: string }>();
   const [revision, setRevision] = useState(0);
@@ -96,11 +97,11 @@ export default function Today() {
     }
   }
   if (today && groups && current?.recent) {
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const effectiveZone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     const habits = groups.scheduled.filter((activity) => activity.type === "habit"
       && activity.status === "active" && activity.repeat_mode !== "weekly" && !adjustments.has(activity.id));
     const missed = recentMissedHabitDays(today, habits.map((activity) => ({
-      ...activity, createdDate: calendarDate(new Date(activity.created_at), timeZone),
+      ...activity, createdDate: calendarDate(new Date(activity.created_at), effectiveZone),
     })), current.recent);
     const format = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", month: "short", day: "numeric" });
     for (const activity of habits) {
@@ -112,7 +113,7 @@ export default function Today() {
   }
 
   async function changePlan(activity: TodayActivity, change: PlanChange, message: string) {
-    if (!client || !userId || !today || browserDate() !== today) return false;
+    if (!client || !userId || !today || browserDate(timeZone) !== today) return false;
     try {
       await savePlanChange(client, userId, activity, change);
       setRevision((value) => value + 1);
@@ -125,7 +126,7 @@ export default function Today() {
   }
 
   async function saveCheckIn(activityId: string, value: CheckInInput | null) {
-    if (!client || !userId || !today || browserDate() !== today) return false;
+    if (!client || !userId || !today || browserDate(timeZone) !== today) return false;
     try {
       const { error } = await client.rpc("set_activity_check_in", {
         p_activity_id: activityId,
@@ -166,7 +167,7 @@ export default function Today() {
           <p>When an activity is overdue or a recent habit day was missed, you can open Want to adjust your plan? to choose a new date, reduce repeats, or set it aside.</p>
         </div>
       </details>
-      {client && userId && today && <Streak key={`${userId}:${today}`} client={client} owner={userId} today={today} revision={revision} />}
+      {client && userId && today && <Streak key={`${userId}:${today}`} client={client} owner={userId} today={today} savedTimeZone={timeZone ?? null} revision={revision} />}
       {notice && <p role="status" className="mb-4">{notice}</p>}
       {!!adjustments.size && today && !reason &&
         <AdjustPlan key={`${userId}:${today}`} items={[...adjustments.values()]} today={today} save={changePlan} />}

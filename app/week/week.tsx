@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { button, panel, primary } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
-import { useLocalDate } from "../use-local-date";
+import { useAccountTimeZone, useLocalDate } from "../use-local-date";
 import { loadWeek } from "./load-week";
 import WeeklyReview from "./weekly-review";
 import { addDays, mondayOf, summarizeWeek, type Totals } from "../planning";
@@ -32,8 +32,9 @@ function Counts({ totals }: { totals: Totals }) {
 
 export default function Week() {
   const client = useSupabase();
-  const today = useLocalDate();
   const [owner, setOwner] = useState<string | null>();
+  const savedTimeZone = useAccountTimeZone(client, owner);
+  const today = useLocalDate(savedTimeZone);
   const [selected, setSelected] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
@@ -54,14 +55,14 @@ export default function Week() {
   useEffect(() => {
     if (!client || !owner || !monday || !sunday) return;
     const controller = new AbortController();
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeZone = savedTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     void loadWeek(client, owner, monday, sunday, timeZone, controller.signal).then((data) => {
       if (!controller.signal.aborted) setResult({ owner, monday, data });
     }).catch(() => {
       if (!controller.signal.aborted) setResult({ owner, monday, data: null });
     });
     return () => controller.abort();
-  }, [client, owner, monday, sunday, revision]);
+  }, [client, owner, monday, sunday, savedTimeZone, revision]);
 
   const current = result && result.owner === owner && result.monday === monday ? result : undefined;
   const summary = current?.data && monday && today ? summarizeWeek({ monday, today, ...current.data }) : null;

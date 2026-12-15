@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSupabase } from "../supabase";
+import { useAccountTimeZone, useLocalDate } from "../use-local-date";
 import ActivityForm, {
   button, days, field, panel, primary, statuses, types, webUrl,
   type Activity, type ActivityFields, type ActivityType, type GoalOption, type Status,
@@ -30,6 +31,7 @@ export default function Activities() {
   const editId = useSearchParams().get("edit");
   const hasValidEditId = editId !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(editId);
   const [session, setSession] = useState<{ client: NonNullable<ReturnType<typeof useSupabase>>; id: string } | null>();
+  const today = useLocalDate(useAccountTimeZone(supabase, session?.id));
   const [data, setData] = useState<{ owner: string; activities: Activity[]; goals: GoalOption[]; requestedId: string | null; requested: Activity | null }>();
   const [status, setStatus] = useState<Status>("active");
   const [type, setType] = useState<ActivityType | "all">("all");
@@ -201,7 +203,7 @@ export default function Activities() {
       {!loadError && !current && <p role="status">Loading activities…</p>}
       {unavailable && !loadError && <p role="status" className="mb-4">This activity is unavailable. Choose another activity from the list.</p>}
       {current && editing && <div className="mb-5">
-        <ActivityForm key={editing === "new" ? "new" : editing.id} activity={editing === "new" ? undefined : editing}
+        <ActivityForm today={today ?? undefined} key={editing === "new" ? "new" : editing.id} activity={editing === "new" ? undefined : editing}
           goals={goals} busy={busy} onCancel={closeEditor} onSave={save} />
       </div>}
       {current && !loadError && !editing && visible.length === 0 && (

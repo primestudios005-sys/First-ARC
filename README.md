@@ -112,7 +112,7 @@ In the Supabase project that the preview uses, open **SQL Editor → New query**
 
 Open **Today → Email reminders** in the preview. Turn reminders on, choose a time, and save. Refresh to confirm the setting and time zone persist. Turn reminders off, save again, and refresh. Preview deployments save preferences and block email delivery. If preview and production use the same Supabase project, use a test account or turn reminders off after testing so the preference does not carry into production.
 
-Week and Today still use the device's time zone as before. Email reminders use the saved device time zone so scheduled delivery has a time zone even when the app is closed. When enabled, First Arc sends a general daily reminder to the verified sign-in address. It sends no goal titles, activity details, or notes. Delivery can occur during the two hours after the chosen time, with up to three attempts. A late reminder still belongs to its original local date, even if delivery crosses midnight. If the clock skips past that time during daylight saving, the first eligible run can send it.
+A fixed account time zone applies to Today, Week, and reminders. With device time selected, the app follows the device and reminders retain the zone saved in their preferences. When enabled, First Arc sends a general daily reminder to the verified sign-in address. It sends no goal titles, activity details, or notes. Delivery can occur during the two hours after the chosen time, with up to three attempts. A late reminder still belongs to its original local date, even if delivery crosses midnight. If the clock skips past that time during daylight saving, the first eligible run can send it.
 
 ### Enable production delivery
 
@@ -161,3 +161,11 @@ Set this up after the feature is deployed to production. The migration creates t
 To stop the scheduler, run `select cron.unschedule('first-arc-email-reminders');` and disable `EMAIL_REMINDERS_ENABLED` in Vercel before redeploying.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the rollback-only database test against a disposable database with the migration applied: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/email_reminders.sql`. The automated tests use a fake email provider.
+
+## Set up and test Settings
+
+Run [the Account Settings migration](supabase/migrations/20261215090000_account_settings.sql) once in the Supabase SQL Editor after the earlier migrations. Open **Account → Settings** to save a display name and time zone, manage reminders, or download a JSON export.
+
+Use a disposable test account for deletion. Download its data, type **DELETE** in the confirmation form, and confirm that the account signs out and its data is gone. Account deletion removes the Supabase Auth user and cascades to its First Arc records. The export includes the user's account email and app data. It excludes provider credentials, internal delivery state, and auth tokens.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/account_settings.sql` only in a disposable database with the migrations applied. The test rolls back its fixtures.

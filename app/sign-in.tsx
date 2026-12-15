@@ -90,6 +90,7 @@ export default function SignIn() {
         <>
           <p className="mt-3 break-words text-silver">{signedInEmail}</p>
           <Link className={`mt-6 block text-center ${buttonClass}`} href="/today">Open today</Link>
+          <Link className="mt-3 flex min-h-11 items-center justify-center rounded-sm border border-silver/30" href="/settings">Settings</Link>
           <button className="mt-3 min-h-11 w-full rounded-sm border border-silver/30" onClick={signOut} disabled={pending}>
             {pending ? "Signing out…" : "Sign out"}
           </button>
