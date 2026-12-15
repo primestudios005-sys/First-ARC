@@ -1,0 +1,34 @@
+name: Google sign-in verification
+on:
+  push:
+    branches: [codex/google-sign-in]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://arc-fixture.test
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fake-publishable-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@11.25.0 install --no-frozen-lockfile
+      - run: npx --yes pnpm@11.25.0 test
+      - run: npx --yes pnpm@11.25.0 lint
+      - run: npx --yes pnpm@11.25.0 build
+      - name: Verify Google and email sign-in in both themes
+        run: |
+          export PLAYWRIGHT_ROOT="$RUNNER_TEMP/first-arc-browser"
+          npm install --prefix "$PLAYWRIGHT_ROOT" --no-audit --no-fund playwright
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM_PATH="$(command -v google-chrome)"
+          else
+            "$PLAYWRIGHT_ROOT/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          fi
+          node node_modules/next/dist/bin/next start --port 3193 > "$RUNNER_TEMP/first-arc.log" 2>&1 &
+          for attempt in {1..30}; do curl -sf http://localhost:3193 > /dev/null && break; sleep 1; done
+          node tests/google-sign-in.browser.mjs
+          node tests/home-and-auth.browser.mjs
