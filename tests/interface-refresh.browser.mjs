@@ -92,8 +92,9 @@ try {
       const ratios = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
         function luminance(token) {
-          const hex = css.getPropertyValue("--arc-" + token).trim();
-          const components = hex.slice(1).match(/../g).map((pair) => {
+          const hex = css.getPropertyValue("--arc-" + token).trim().slice(1);
+          const bytes = hex.length === 3 ? Array.from(hex, (digit) => digit.repeat(2)) : hex.match(/../g);
+          const components = bytes.map((pair) => {
             const value = parseInt(pair, 16) / 255;
             return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
           });
@@ -116,7 +117,10 @@ try {
       assert.equal(await nav.getByRole("link", { name: "Partners" }).getAttribute("aria-current"), "page");
       const logo = page.locator(`.arc-logo-${theme}`);
       await logo.waitFor({ state: "visible" });
-      assert.ok(await logo.evaluate((image) => image.complete && image.naturalWidth > 0));
+      await page.waitForFunction((name) => {
+        const image = document.querySelector(".arc-logo-" + name);
+        return image?.complete && image.naturalWidth > 0;
+      }, theme);
       if (width < 768) {
         await page.locator("summary", { hasText: "Account" }).click();
         await page.getByRole("link", { name: "Help", exact: true }).waitFor();
