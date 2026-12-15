@@ -22,6 +22,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
           <p className="mt-2 text-sm text-muted">
             Last updated: <time dateTime="2026-12-15">15 December 2026</time>
           </p>
+          <p className="mt-2">First Arc is run by Jonathan Ogana.</p>
         </div>
         {children}
         <section>
