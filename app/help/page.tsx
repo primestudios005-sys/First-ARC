@@ -10,6 +10,12 @@ export default function HelpPage() {
       <h1 className="mb-5 text-3xl font-semibold">Help</h1>
       <div className="space-y-4">
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">How First Arc works</h2>
+          <p>Set a goal, then plan activities that help you reach it. Open Today to see what’s due and check in. Use Week to compare your plan with what you did and think about what to change.</p>
+          <p>New accounts can follow a short welcome guide. You can skip it and replay the navigation tour whenever you want.</p>
+          <Link href="/tour" className="inline-flex min-h-11 items-center underline">Replay the tour</Link>
+        </section>
+        <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Sign in</h2>
           <p>Enter your email address and use the one-time code in your inbox. If the code expires, request a new one.</p>
         </section>
@@ -25,7 +31,7 @@ export default function HelpPage() {
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Goals</h2>
-          <p>Add a goal, then add milestones to break it into smaller steps. Use the filters to find goals you completed or archived.</p>
+          <p>Add a goal, then add milestones to break it into smaller steps. The progress arc shows the share of milestones you’ve completed. Use the filters to find goals you completed or archived.</p>
           <Link href="/goals" className="inline-flex min-h-11 items-center underline">Open goals</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
@@ -44,12 +50,12 @@ export default function HelpPage() {
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Email reminders</h2>
-          <p>Turn on a daily email to your sign-in address and choose a local time. First Arc saves your time zone with your preferences. To stop reminders, clear the checkbox and save.</p>
+          <p>Turn on a daily email to your sign-in address and choose a local time. A fixed account time zone also applies to reminders. Otherwise, reminders use the time zone saved in their own preferences. To stop reminders, clear the checkbox and save.</p>
           <Link href="/reminders" className="inline-flex min-h-11 items-center underline">Open email reminders</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Settings</h2>
-          <p>Manage your display name, time zone, and email reminders. You can download your data as JSON or permanently delete your account.</p>
+          <p>Manage your display name, time zone, and email reminders. A fixed account time zone applies to your planner. Download a JSON copy of your data from Your data. To permanently delete the account and its data, open Delete my account and type DELETE to confirm.</p>
           <Link href="/settings" className="inline-flex min-h-11 items-center underline">Open settings</Link>
         </section>
       </div>

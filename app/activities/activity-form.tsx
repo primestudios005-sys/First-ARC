@@ -47,8 +47,10 @@ export function webUrl(value: string) {
   }
 }
 
-export default function ActivityForm({ activity, goals, busy, today, onCancel, onSave }: {
+export default function ActivityForm({ activity, goals, busy, today, onCancel, onSave, defaultGoalId, cancelLabel = "Cancel" }: {
   activity?: Activity;
+  defaultGoalId?: string;
+  cancelLabel?: string;
   today?: string;
   goals: GoalOption[];
   busy: boolean;
@@ -110,7 +112,7 @@ export default function ActivityForm({ activity, goals, busy, today, onCancel, o
           </select>
         </label>
         <label className="block space-y-1">Goal <span className="text-silver">(optional)</span>
-          <select name="goal_id" className={field} defaultValue={activity?.goal_id ?? ""}>
+          <select name="goal_id" className={field} defaultValue={activity ? activity.goal_id ?? "" : defaultGoalId ?? ""}>
             <option value="">No goal</option>
             {goals.map((goal) => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
           </select>
@@ -182,7 +184,7 @@ export default function ActivityForm({ activity, goals, busy, today, onCancel, o
       {error && <p role="alert" className="border-l-2 border-crimson pl-3">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <button className={primary} disabled={busy}>{busy ? "Saving…" : "Save activity"}</button>
-        <button className={button} type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+        <button className={button} type="button" disabled={busy} onClick={onCancel}>{cancelLabel}</button>
       </div>
     </form>
   );

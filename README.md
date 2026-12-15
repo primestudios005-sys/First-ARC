@@ -169,3 +169,11 @@ Run [the Account Settings migration](supabase/migrations/20261215090000_account_
 Use a disposable test account for deletion. Download its data, type **DELETE** in the confirmation form, and confirm that the account signs out and its data is gone. Account deletion removes the Supabase Auth user and cascades to its First Arc records. The export includes the user's account email and app data. It excludes provider credentials, internal delivery state, and auth tokens.
 
 Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/account_settings.sql` only in a disposable database with the migrations applied. The test rolls back its fixtures.
+
+## Welcome and replayable tour
+
+Apply [the Welcome and Tour migration](supabase/migrations/20261215100000_welcome_tour.sql) once after the earlier migrations. It is additive and can run before the app deployment. It enrolls accounts created after it runs. Existing accounts are left alone.
+
+In the preview, sign in with a newly created test account. Work through the three welcome screens, add a goal and activity, and finish the tour to land on Today. With another new account, choose **Skip for now** and sign in again to confirm it stays skipped. With an existing account, verify Today opens directly. Use **Replay the tour** in Help and Settings on a phone and desktop. Try Back, Next, Skip, and keyboard Tab and Escape. Replay does not update your welcome status or planner data.
+
+Run `pnpm test`, `pnpm lint`, and `pnpm build`. Run the rollback-only database tests on a disposable database with the migrations applied.
