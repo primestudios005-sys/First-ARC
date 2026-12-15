@@ -80,8 +80,9 @@ try {
 
       await page.goto(`${site}/activities`);
       await page.getByRole("button", { name: "Add activity" }).click();
-      await page.getByRole("combobox", { name: /^Type/ }).waitFor();
-      assert.equal(await page.getByRole("combobox", { name: /^Type/ }).evaluate((node) => getComputedStyle(node).colorScheme), theme);
+      const activityType = page.locator("form").getByRole("combobox", { name: /^Type/ });
+      await activityType.waitFor();
+      assert.equal(await activityType.evaluate((node) => getComputedStyle(node).colorScheme), theme);
 
       await page.goto(`${site}/settings`);
       await page.locator("summary", { hasText: "Delete my account" }).click();
