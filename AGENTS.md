@@ -16,7 +16,7 @@ First Arc helps people bring their own growth plan, see what to do today, record
 
 ## Release order
 
-1. Interface design refresh (last). Part 1 covers the design system, theme, logo, and navigation.
+1. Interface design refresh (last). Part 1 covers the design system, theme, logo, and navigation. Part 2 adds the public home page at `/` and moves email-code sign-in to `/sign-in` for review.
 
 Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
 

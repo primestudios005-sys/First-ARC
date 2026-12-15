@@ -63,7 +63,7 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
   const [profile, setProfile] = useState<AccountSettings | null>();
   const [profileError, setProfileError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [pending, setPending] = useState<"export" | "delete">();
+  const [pending, setPending] = useState<"export" | "delete" | "sign-out">();
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -103,6 +103,23 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
     }
   }
 
+  const [signOutError, setSignOutError] = useState("");
+
+  async function signOut() {
+    if (pending) return;
+    setPending("sign-out");
+    setSignOutError("");
+    try {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) setSignOutError("Could not sign out. Try again shortly.");
+      else router.replace("/sign-in");
+    } catch {
+      setSignOutError("Could not sign out. Try again shortly.");
+    } finally {
+      setPending(undefined);
+    }
+  }
+
   async function remove(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || confirmation !== "DELETE") return;
@@ -119,12 +136,23 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
     try {
       await client.auth.signOut({ scope: "local" });
     } finally {
-      router.replace("/");
+      router.replace("/sign-in");
     }
   }
 
   return (
     <div className="space-y-4">
+      <section className={`${panel} space-y-3`}>
+        <h2 className="text-xl font-semibold">Account</h2>
+        <p className="break-words text-muted">{user.email}</p>
+        <div className="flex flex-wrap gap-2">
+          <Link className={primary} href="/today">Open Today</Link>
+          <button className={button} type="button" onClick={() => void signOut()} disabled={!!pending}>
+            {pending === "sign-out" ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+        {signOutError && <p role="alert" className="border-l-2 border-accent pl-3">{signOutError}</p>}
+      </section>
       {profileError ? (
         <section className={panel}>
           <p role="alert">{profileError}</p>
@@ -180,7 +208,7 @@ export default function Settings() {
       </details>
       <div className="mb-4"><ThemeSettings /></div>
       <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>
-      {client === null || user === null ? <Link className={primary} href="/">Go to sign-in</Link>
+      {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>
         : <AccountControls key={user.id} client={client} user={user} />}
     </>

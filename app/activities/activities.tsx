@@ -86,7 +86,7 @@ export default function Activities() {
     return <section className={panel}>
       <h1 className="text-2xl font-semibold">Activities</h1>
       <p className="my-4">Sign in to plan and manage your activities.</p>
-      <Link className={primary} href="/">Go to sign-in</Link>
+      <Link className={primary} href="/sign-in">Go to sign-in</Link>
     </section>;
   }
   if (!session) return <p role="status">Loading activities…</p>;

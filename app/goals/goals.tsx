@@ -181,7 +181,7 @@ export default function Goals() {
   if (!client || !userId) {
     return <div className={panel}><h1 className="text-2xl font-semibold">Goals</h1>
       <p className="my-4">Sign in to see or create your goals.</p>
-      <Link className={primary} href="/">Go to sign-in</Link>
+      <Link className={primary} href="/sign-in">Go to sign-in</Link>
     </div>;
   }
   const visible = loadedOwner === userId ? goals.filter((goal) => goal.status === filter) : [];

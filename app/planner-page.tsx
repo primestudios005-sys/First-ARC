@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "./brand-logo";
 import { Icon } from "./icons";
 import { plannerLinks } from "./navigation";
+import { RequireSession } from "./require-session";
 import { ThemeToggle } from "./theme";
 
 type Href = (typeof plannerLinks)[number]["href"];
@@ -19,16 +20,17 @@ function PlannerLinks({ current, tour, mobile = false }: { current?: Href; tour?
   });
 }
 
-export default function PlannerPage({ current, tour, children }: {
+export default function PlannerPage({ current, tour, requiresSession = current !== undefined && current !== "/help", children }: {
   tour?: Href;
   current?: Href;
+  requiresSession?: boolean;
   children: ReactNode;
 }) {
-  return (
+  const page = (
     <>
       <header className="border-b border-line bg-background">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link href="/" className="flex min-h-11 shrink-0 items-center rounded-sm" aria-label="First Arc account">
+          <Link href="/settings" className="flex min-h-11 shrink-0 items-center rounded-sm" aria-label="First Arc account">
             <BrandLogo className="w-24 lg:w-28" />
           </Link>
           <nav aria-label="Planner" className="hidden min-w-0 items-center gap-1 md:flex">
@@ -41,12 +43,11 @@ export default function PlannerPage({ current, tour, children }: {
                 Account
               </summary>
               <div className="absolute right-0 z-20 min-w-36 rounded-sm border border-line bg-background p-1">
-                <Link href="/" className="arc-quiet flex">Account</Link>
                 <Link href="/settings" className="arc-quiet flex">Settings</Link>
                 <Link href="/help" className="arc-quiet flex">Help</Link>
               </div>
             </details>
-            <Link href="/" className="arc-quiet hidden md:inline-flex">Account</Link>
+            <Link href="/settings" className="arc-quiet hidden md:inline-flex">Account</Link>
             <ThemeToggle />
           </div>
         </div>
@@ -61,4 +62,5 @@ export default function PlannerPage({ current, tour, children }: {
       </nav>
     </>
   );
+  return requiresSession ? <RequireSession>{page}</RequireSession> : page;
 }
