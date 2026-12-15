@@ -33,7 +33,7 @@ export default function PrivacyPage() {
     <section>
       <h2>Service providers</h2>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Supabase stores app data and handles authentication and sign-in code emails.</li>
+        <li>Supabase stores app data and handles authentication. It sends sign-in codes through Gmail’s email delivery service.</li>
         <li>Vercel hosts First Arc.</li>
         <li>Resend delivers optional daily reminder emails.</li>
         <li>Google will be a sign-in provider once Google sign-in is added.</li>

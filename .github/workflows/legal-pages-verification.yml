@@ -35,3 +35,7 @@ jobs:
           node node_modules/next/dist/bin/next start --port 3193 > "$RUNNER_TEMP/first-arc.log" 2>&1 &
           for attempt in {1..30}; do curl -sf http://localhost:3193 > /dev/null && break; sleep 1; done
           node tests/legal-pages.browser.mjs
+      - name: Check the hosted preview pages as a signed-out visitor
+        run: |
+          curl -fsS 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/privacy' | grep -Fq '<title>Privacy Policy | First Arc</title>'
+          curl -fsS 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/terms' | grep -Fq '<title>Terms of Service | First Arc</title>'
