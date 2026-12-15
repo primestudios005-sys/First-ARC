@@ -15,9 +15,16 @@ export function resolveTheme(preference: ThemePreference, darkDevice: boolean) {
 
 export function applyTheme(theme: "light" | "dark", colors: typeof appColors) {
   document.documentElement.dataset.theme = theme;
-  for (const meta of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) {
-    meta.content = colors[theme].theme;
-  }
-  const manifest = document.querySelector<HTMLLinkElement>("#arc-manifest");
-  if (manifest) manifest.href = theme === "dark" ? "/manifest-dark.webmanifest" : "/manifest.webmanifest";
+  const meta = document.querySelector<HTMLMetaElement>("#arc-theme-color") ?? document.createElement("meta");
+  meta.id = "arc-theme-color";
+  meta.name = "theme-color";
+  meta.content = colors[theme].theme;
+  if (!meta.isConnected) document.head.append(meta);
+
+  const manifest = document.querySelector<HTMLLinkElement>("#arc-manifest") ?? document.createElement("link");
+  manifest.id = "arc-manifest";
+  manifest.rel = "manifest";
+  const href = theme === "dark" ? "/manifest-dark.webmanifest" : "/manifest.webmanifest";
+  if (manifest.getAttribute("href") !== href) manifest.href = href;
+  if (!manifest.isConnected) document.head.append(manifest);
 }

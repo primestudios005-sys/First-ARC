@@ -29,9 +29,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
-        <link id="arc-manifest" rel="manifest" href="/manifest.webmanifest" suppressHydrationWarning />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content={appColors.light.theme} suppressHydrationWarning />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={appColors.dark.theme} suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>
       <body><InstallSupport>{children}</InstallSupport></body>
