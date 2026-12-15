@@ -47,8 +47,9 @@ export function webUrl(value: string) {
   }
 }
 
-export default function ActivityForm({ activity, goals, busy, onCancel, onSave }: {
+export default function ActivityForm({ activity, goals, busy, today, onCancel, onSave }: {
   activity?: Activity;
+  today?: string;
   goals: GoalOption[];
   busy: boolean;
   onCancel: () => void;
@@ -119,7 +120,7 @@ export default function ActivityForm({ activity, goals, busy, onCancel, onSave }
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block min-w-0 space-y-1">Start date
-            <input name="start_date" className={field} type="date" min="0001-01-01" max="9999-12-31" required defaultValue={activity?.start_date ?? localToday()} />
+            <input name="start_date" className={field} type="date" min="0001-01-01" max="9999-12-31" required defaultValue={activity?.start_date ?? today ?? localToday()} />
           </label>
           <label className="block min-w-0 space-y-1">End date <span className="text-silver">(optional)</span>
             <input name="end_date" className={field} type="date" min="0001-01-01" max="9999-12-31" defaultValue={activity?.end_date ?? ""} />

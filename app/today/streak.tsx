@@ -6,10 +6,11 @@ import { button, panel } from "../activities/activity-form";
 import { currentStreak } from "../planning";
 import { loadPlanningHistory } from "../week/load-week";
 
-export default function Streak({ client, owner, today, revision }: {
+export default function Streak({ client, owner, today, savedTimeZone, revision }: {
   client: SupabaseClient;
   owner: string;
   today: string;
+  savedTimeZone: string | null;
   revision: number;
 }) {
   const [days, setDays] = useState<number | null>();
@@ -17,14 +18,14 @@ export default function Streak({ client, owner, today, revision }: {
 
   useEffect(() => {
     const controller = new AbortController();
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeZone = savedTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     void loadPlanningHistory(client, owner, null, today, timeZone, controller.signal).then(({ activities, entries }) => {
       if (!controller.signal.aborted) setDays(currentStreak(today, activities, entries));
     }).catch(() => {
       if (!controller.signal.aborted) setDays(null);
     });
     return () => controller.abort();
-  }, [client, owner, today, revision, retry]);
+  }, [client, owner, today, savedTimeZone, revision, retry]);
 
   return (
     <section className={`mb-5 ${panel}`} aria-labelledby="streak-heading">
