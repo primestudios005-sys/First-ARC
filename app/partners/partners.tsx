@@ -111,7 +111,7 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
 
   useEffect(() => {
     mounted.current = true;
-    void refresh();
+    const initialLoad = window.setTimeout(() => void refresh(), 0);
     function refreshVisible() {
       if (!writing.current && document.visibilityState === "visible") void refresh();
     }
@@ -123,6 +123,7 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
       reading.current?.abort();
       document.removeEventListener("visibilitychange", refreshVisible);
       window.removeEventListener("focus", refreshVisible);
+      window.clearTimeout(initialLoad);
       window.clearInterval(timer);
     };
   }, [refresh]);
