@@ -20,6 +20,13 @@ select pg_temp.member(101 + n), pg_temp.member(1), (now() at time zone 'Pacific/
   status, 'Private check-in note'
 from unnest(array['done', 'partly_done', 'skipped']) with ordinality as outcomes(status, ordinal)
 cross join lateral (select (ordinal - 1)::integer n) x;
+-- Sunday from the previous local week must never inflate this week's total.
+insert into public.activities (id, user_id, title, type, start_date)
+values (pg_temp.member(105), pg_temp.member(1), 'Unscheduled task', 'task',
+  date_trunc('week', now() at time zone 'Pacific/Kiritimati')::date - 1);
+insert into public.check_ins (activity_id, user_id, local_date, status)
+values (pg_temp.member(105), pg_temp.member(1),
+  date_trunc('week', now() at time zone 'Pacific/Kiritimati')::date - 1, 'done');
 insert into public.weekly_reviews (user_id, week_start, went_well)
 values (pg_temp.member(1), date_trunc('week', now() at time zone 'Pacific/Kiritimati')::date, 'Private review');
 insert into public.partner_invites (code, owner_id, expires_at)
@@ -110,7 +117,8 @@ do $$
 declare link_id uuid := current_setting('test.link_id')::uuid;
 begin
   assert public.get_partner_progress(link_id) is null, 'Stranger cannot see progress';
-  assert public.get_first_arc_partners() = '{"invite":null,"partners":[],"cheers":[]}'::jsonb, 'Stranger dashboard';
+  assert public.get_first_arc_partners()->'partners' = '[]'::jsonb, 'Stranger partner list';
+  assert public.get_first_arc_partners() #>> '{invite,code}' = 'HHHHHHHH', 'Only their own invite';
   assert public.list_received_partner_cheers() = '[]', 'Stranger cannot read cheers';
   assert public.export_first_arc_partner_data() = '{"partner_connections":[],"partner_cheers":[]}'::jsonb;
   assert public.send_partner_cheer(link_id, 'Keep going!') = 'unavailable', 'Stranger cannot send';

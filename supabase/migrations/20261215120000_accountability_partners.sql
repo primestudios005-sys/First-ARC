@@ -136,11 +136,13 @@ returns text language plpgsql security definer set search_path = '' as $$
 declare
   member_id uuid := auth.uid();
   day_start timestamptz;
+  sent_time timestamptz;
 begin
   perform 1 from public.partner_connections
     where id = p_connection_id and removed_at is null and member_id in (first_id, second_id) for update;
   if not found then return 'unavailable'; end if;
-  day_start := date_trunc('day', clock_timestamp(), 'UTC');
+  sent_time := clock_timestamp();
+  day_start := date_trunc('day', sent_time, 'UTC');
   -- Count previous links to the same partner as well, so reconnecting does not reset the limit.
   if (select count(*) from public.partner_cheers cheer
     join public.partner_connections previous on previous.id = cheer.connection_id
@@ -149,8 +151,8 @@ begin
       and cheer.sender_id = member_id and cheer.sent_at >= day_start) >= 3 then
     return 'limited';
   end if;
-  insert into public.partner_cheers (connection_id, sender_id, preset)
-    values (p_connection_id, member_id, p_preset);
+  insert into public.partner_cheers (connection_id, sender_id, preset, sent_at)
+    values (p_connection_id, member_id, p_preset, sent_time);
   return 'sent';
 end;
 $$;
@@ -195,7 +197,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     select p.id, b.today - offset_days.value
     from plan p cross join bounds b
     cross join lateral generate_series(
-      greatest(0, b.today - coalesce(p.end_date, b.today)), b.today - greatest(p.starts, b.first_day)
+      b.today - least(b.today, greatest(coalesce(p.end_date, b.today), b.first_day - 1)),
+      b.today - least(b.today + 1, greatest(p.starts, b.first_day))
     ) as offset_days(value)
     where p.type = 'habit' and p.status = 'active' and
       (p.repeat_mode = 'daily' or (p.repeat_mode = 'weekdays'
