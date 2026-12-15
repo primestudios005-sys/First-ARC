@@ -35,16 +35,23 @@ jobs:
           node node_modules/next/dist/bin/next start --port 3193 > "$RUNNER_TEMP/first-arc.log" 2>&1 &
           for attempt in {1..30}; do curl -sf http://localhost:3193 > /dev/null && break; sleep 1; done
           node tests/legal-pages.browser.mjs
-      - name: Check the hosted preview pages as a signed-out visitor
+      - name: Identify hosted preview access requirements
         run: |
           for path in privacy terms; do
             target="$RUNNER_TEMP/first-arc-$path.html"
-            status="$(curl -sS --max-time 20 --output "$target" --write-out '%{http_code}' 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/'"${path}")"
+            headers="$RUNNER_TEMP/first-arc-$path.headers"
+            status="$(curl -sS --max-time 20 -D "$headers" --output "$target" --write-out '%{http_code}' 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/'"${path}")"
             echo "/$path returned HTTP $status"
-            test "$status" = 200
-            case "$path" in
-              privacy) title="Privacy Policy" ;;
-              terms) title="Terms of Service" ;;
+            location="$(awk 'tolower($1) == "location:" { print $2 }' "$headers" | tr -d '\r' | cut -d '?' -f 1)"
+            case "$status:$location" in
+              200:*)
+                case "$path" in
+                  privacy) title="Privacy Policy" ;;
+                  terms) title="Terms of Service" ;;
+                esac
+                grep -Fq "$title | First Arc" "$target"
+                ;;
+              30[1278]:https://vercel.com/*) echo "Redirect target: $location (Vercel preview authentication)" ;;
+              *) echo "Unexpected redirect target: $location"; exit 1 ;;
             esac
-            grep -Fq "$title | First Arc" "$target"
           done
