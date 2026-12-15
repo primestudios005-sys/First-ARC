@@ -23,6 +23,7 @@ export default function PrivacyPage() {
       <h2>What partners can see</h2>
       <p>A connected partner can see your display name, or “Partner” if you haven’t set one, your current streak, this week’s counts for Done, Partly done, Skipped, and Not checked in, and the date of your last check-in. The summary uses your saved time zone, or UTC if you haven’t saved one. Partners can also send and receive preset cheers.</p>
       <p>Partners cannot see your goals, activities, private notes, weekly reviews, settings, or email address. Either person can remove the connection at any time. Removing it stops access to both people’s progress summaries.</p>
+      <p>Database access controls limit each signed-in user to their own planner records.</p>
     </section>
     <section>
       <h2>Signing in</h2>
@@ -40,12 +41,20 @@ export default function PrivacyPage() {
       </ul>
     </section>
     <section>
+      <h2>Where your data is stored</h2>
+      <p>Supabase stores your app data and Vercel hosts First Arc. They may process your data outside your country.</p>
+    </section>
+    <section>
       <h2>What stays on your device</h2>
       <p>Your browser stores your theme preference and the session that keeps you signed in. On supported devices, the service worker shows a simple offline message if a page can’t load. It does not cache app pages, API requests, or user data.</p>
     </section>
     <section>
       <h2>Download or delete your data</h2>
       <p>In Settings, you can download a JSON copy of your First Arc data or permanently delete your account. Deletion removes your sign-in account and the associated First Arc records, including your profile, goals, milestones, activities, check-ins, notes, weekly reviews, reminder preferences and delivery records, invitations, partner connections, and cheers.</p>
+    </section>
+    <section>
+      <h2>How long we keep data</h2>
+      <p>We keep your account data while your account is active. Deleting your account removes its data from the active database. If a Supabase backup was made before deletion, it may still contain that data. Supabase’s automatic backup availability and retention vary by plan.</p>
     </section>
     <section>
       <h2>Children</h2>
