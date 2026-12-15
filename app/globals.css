@@ -76,7 +76,7 @@
   input::placeholder, textarea::placeholder { color: var(--arc-muted); }
   dialog { @apply rounded-sm border border-line bg-panel p-5 text-ink; }
   dialog::backdrop { background: color-mix(in srgb, var(--arc-text) 20%, transparent); }
-  a.underline { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a.underline { color: var(--arc-accent-ink); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 }
 
 @layer components {

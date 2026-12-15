@@ -17,6 +17,7 @@ try {
   for (const width of [390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: "dark", reducedMotion: "reduce" });
     const page = await context.newPage();
+    let newAccount = false;
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     await page.addInitScript(() => {
@@ -32,6 +33,9 @@ try {
       };
       if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       if (name === "user") return route.fulfill({ headers, json: user });
+      if (name === "first_arc_onboarding_status" && newAccount) {
+        return route.fulfill({ headers, json: { welcome: "pending", tour: "pending", empty: true } });
+      }
       if (name === "first_arc_onboarding_status" || name === "account_settings") {
         return route.fulfill({ headers, json: null });
       }
@@ -50,8 +54,15 @@ try {
     for (const theme of ["light", "dark"]) {
       await page.goto(`${site}/settings`);
       await page.getByLabel("Theme", { exact: true }).selectOption(theme);
+      await page.evaluate(() => localStorage.removeItem("sb-arc-fixture-auth-token"));
+      await page.goto(site);
+      await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
+      await page.getByLabel("Email address").waitFor();
+      await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session);
       for (const path of ["/", "/today", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
+        newAccount = path === "/welcome";
         await page.goto(site + path);
+        if (newAccount) await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();
         await page.locator("h1").first().waitFor();
         assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, path);
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), theme, path);
@@ -59,7 +70,45 @@ try {
         assert.equal(await page.evaluate(() => window.firstTheme), theme, path);
       }
 
+      newAccount = false;
+      await page.goto(`${site}/goals`);
+      await page.getByRole("button", { name: "Add goal" }).click();
+      const date = page.getByLabel("Target date");
+      assert.equal(await date.getAttribute("type"), "date");
+      assert.equal(await date.evaluate((node) => getComputedStyle(node).colorScheme), theme);
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+      await page.goto(`${site}/activities`);
+      await page.getByRole("button", { name: "Add activity" }).click();
+      await page.getByLabel("Type", { exact: true }).waitFor();
+      assert.equal(await page.getByLabel("Type", { exact: true }).evaluate((node) => getComputedStyle(node).colorScheme), theme);
+
+      await page.goto(`${site}/settings`);
+      await page.locator("summary", { hasText: "Delete my account" }).click();
+      assert.equal(await page.getByRole("button", { name: "Permanently delete account" }).isEnabled(), false);
+
       await page.goto(`${site}/partners`);
+      const ratios = await page.evaluate(() => {
+        const css = getComputedStyle(document.documentElement);
+        function luminance(token) {
+          const hex = css.getPropertyValue("--arc-" + token).trim();
+          const components = hex.slice(1).match(/../g).map((pair) => {
+            const value = parseInt(pair, 16) / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return components[0] * 0.2126 + components[1] * 0.7152 + components[2] * 0.0722;
+        }
+        function contrast(foreground, background) {
+          const a = luminance(foreground), b = luminance(background);
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        }
+        return ["surface", "background"].flatMap((background) =>
+          ["text", "muted", "accent-ink", "done", "partly", "skipped"].map((foreground) =>
+            [foreground + " on " + background, contrast(foreground, background)]))
+          .concat([["button text", contrast("on-fill", "fill")], ["hover button text", contrast("on-fill", "hover")]]);
+      });
+      for (const [pair, ratio] of ratios) assert.ok(ratio >= 4.5, `${theme} ${pair}: ${ratio}`);
+
       await page.getByText("No cheers yet.").waitFor();
       const nav = page.getByRole("navigation", { name: "Planner" });
       assert.equal(await nav.getByRole("link").count(), width < 768 ? 5 : 6);
