@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { LegalLinks } from "./legal-links";
 import { BrandLogo } from "./brand-logo";
 import { HomeAction } from "./home-action";
 import { ThemeToggle } from "./theme";
@@ -130,6 +131,7 @@ export default function Home() {
         <nav aria-label="Footer" className="flex flex-wrap gap-2">
           <Link className="arc-quiet" href="/help">Help</Link>
           <Link className="arc-quiet" href="/sign-in">Sign in</Link>
+          <LegalLinks />
         </nav>
         <small className="text-muted">© First Arc</small>
       </div>

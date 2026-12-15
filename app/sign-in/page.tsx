@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegalLinks } from "../legal-links";
 import { BrandLogo } from "../brand-logo";
 import SignIn from "./sign-in";
 import { ThemeToggle } from "../theme";
@@ -17,7 +18,12 @@ export default function SignInPage() {
           </Link>
           <SignIn />
         </section>
-        <footer className="mt-3 text-center text-sm"><Link className="arc-quiet" href="/help">Help</Link></footer>
+        <footer className="mt-3 text-sm">
+          <nav aria-label="Sign-in footer" className="flex flex-wrap justify-center gap-1">
+            <Link className="arc-quiet" href="/help">Help</Link>
+            <LegalLinks />
+          </nav>
+        </footer>
       </div>
     </main>
   );
