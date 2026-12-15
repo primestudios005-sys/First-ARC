@@ -30,6 +30,7 @@ try {
       let signedInProvider = "email";
       let exchanges = 0;
       let sameOwnerReads = 0;
+      let deletedUser;
       await page.route(`${fixture}/**`, async (route) => {
         const request = route.request();
         const url = new URL(request.url());
@@ -77,7 +78,29 @@ try {
           return json([{ id: "00000000-0000-4000-8000-000000000010", user_id: userId,
             title: ownGoal, reason: "", target_date: null, status: "active", milestones: [] }]);
         }
-        if (path.endsWith("/account_settings")) return json(null);
+        if (path.endsWith("/account_settings")) {
+          assert.equal(request.method(), "GET", "Sign-in must not write account settings");
+          return json(userId === existingId ? { display_name: "My saved name", time_zone: "UTC" } : null);
+        }
+        if (path.endsWith("/email_reminder_preferences")) {
+          if (request.method() === "GET") return json(null);
+          const body = request.postDataJSON();
+          assert.equal(body.user_id, newId);
+          assert.equal(body.enabled, true);
+          return json(body);
+        }
+        if (path.endsWith("/get_first_arc_partners")) {
+          const payload = request.headers().authorization.split(".")[1];
+          assert.equal(JSON.parse(Buffer.from(payload, "base64url").toString()).sub, newId);
+          return json({ invite: null, partners: [], cheers: [] });
+        }
+        if (path.endsWith("/export_first_arc_data")) return json({ user_id: newId, goals: [], partner_connections: [] });
+        if (path.endsWith("/delete_first_arc_account")) {
+          const { p_expected_user, p_confirmation } = request.postDataJSON();
+          assert.deepEqual([p_expected_user, p_confirmation], [newId, "DELETE"]);
+          deletedUser = p_expected_user;
+          return json(true);
+        }
         return json([]);
       });
       await page.goto(site + "/sign-in");
@@ -131,12 +154,29 @@ try {
         await google.click();
         await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();
         assert.equal(exchanges, 3);
+
+        await page.goto(site + "/partners");
+        await page.getByText("No cheers yet.").waitFor();
+        await page.goto(site + "/reminders");
+        await page.getByLabel("Send me a daily email reminder").check();
+        await page.getByRole("button", { name: "Save preferences" }).click();
+        await page.getByText("Email reminders are on.", { exact: true }).waitFor();
+
+        await page.goto(site + "/settings");
+        const downloaded = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Download my data" }).click();
+        assert.equal((await downloaded).suggestedFilename(), "first-arc-export.json");
+        await page.locator("summary", { hasText: "Delete my account" }).click();
+        await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+        await page.getByRole("button", { name: "Permanently delete account" }).click();
+        await page.waitForURL("**/sign-in");
+        assert.equal(deletedUser, newId);
       }
       await page.close();
       console.log(`Google and email options passed at ${width}px in ${theme} mode.`);
     }
   }
-  console.log("Google callback, email fallback, same Auth user on both paths, and new user welcome passed with the Supabase fixture.");
+  console.log("Google callback, email fallback, same Auth user on both paths, and new user welcome and account features passed with the Supabase fixture.");
 } finally {
   await browser.close();
 }
