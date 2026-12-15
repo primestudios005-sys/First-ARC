@@ -15,7 +15,7 @@ First Arc helps people bring their own growth plan, see what to do today, record
 
 ## Release order
 
-1. Simple accountability partner (current). Part 1 covers the database and data access. Part 2 covers the screens, Help, and tour.
+1. Simple accountability partner (current). Database, screen, Help, and tour are ready for preview testing.
 2. Interface design refresh (last).
 
 Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
@@ -46,7 +46,7 @@ Old planned totals can change when plans are edited because previous schedule ve
 - Mobile-first, dark, and minimal. Background #0A0A0C, panels #131418, text #EEF0F3, silver #C9CDD3, crimson #B3121E.
 - Use the existing logo in `public/brand`, sharp corners, large controls, readable contrast, and plain sentence-case wording.
 - After the interface design refresh, update the app icon and theme colours to match.
-- Bottom navigation is Today, Goals, Activities, Week, and Help.
+- Bottom navigation is Today, Goals, Activities, Week, Partners, and Help.
 
 ## Working rules
 

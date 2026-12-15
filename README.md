@@ -195,3 +195,13 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/accountability_partner
 ```
 
 Partner summaries use the owner's saved time zone, with UTC when no fixed zone has been saved. Weeks begin on Monday. The weekly summary counts missed fixed slots through the owner's local date. Flexible weekly targets have no fixed missed slots. Invites expire after seven days. Five failed guesses trigger a one-hour window limit, and the three-cheer daily limit per recipient resets at midnight UTC.
+
+### Test Partners with two accounts
+
+1. Open Partners in two separate browser profiles signed in with different test accounts. From the first account, create and copy an invite. Paste it in the second account and choose Connect.
+2. Refresh Partners in the first account. Both accounts should see each other's summary and none of the private planner details. Try the used code again and check the message.
+3. Send a preset cheer from one account and refresh Partners in the other. Send three cheers to that partner, then try a fourth to check the limit.
+4. Choose Remove partner. Check that Keep partner leaves the connection in place. Confirm removal, then refresh on the other account and check that both summaries are gone.
+5. Open the Partners help and replay the tour from Help. On a phone, check that every bottom navigation item fits.
+
+The browser test uses Playwright with a fake Supabase session and mocked RPCs. Start a local build on port 3193 with `NEXT_PUBLIC_SUPABASE_URL=https://arc-fixture.test` and any nonempty fixture publishable key. Install Playwright and its Chromium browser in a scratch directory, set `PLAYWRIGHT_ROOT` to that directory, then run `node tests/partners.browser.mjs`.

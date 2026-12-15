@@ -49,6 +49,13 @@ export default function HelpPage() {
           <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
+        <section id="partners" className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
+          <h2 className="text-xl font-semibold">Partners</h2>
+          <p>Create an invite code and share it with a friend, or enter a code they gave you. Each code works once and expires after seven days. You can cancel your own code or have up to five partners.</p>
+          <p>Partners see your display name, current streak, four check-in counts for the week, and the date of your last check-in. Goals, activities, notes, reviews, settings, and email addresses stay private. Remove a partner to stop sharing progress on both sides.</p>
+          <p>Choose a preset cheer and tap Send cheer. You can send three cheers to each partner per day. The limit resets at midnight UTC. Received cheers appear newest first in Partners.</p>
+          <Link href="/partners" className="inline-flex min-h-11 items-center underline">Open partners</Link>
+        </section>
         <section className="space-y-2 rounded-sm border border-silver/20 bg-panel p-5">
           <h2 className="text-xl font-semibold">Email reminders</h2>
           <p>Turn on a daily email to your sign-in address and choose a local time. A fixed account time zone also applies to reminders. Otherwise, reminders use the time zone saved in their own preferences. To stop reminders, clear the checkbox and save.</p>
