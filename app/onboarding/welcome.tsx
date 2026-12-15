@@ -139,7 +139,7 @@ export default function Welcome() {
   }, [client]);
 
   useEffect(() => {
-    if (client === null || owner === null) router.replace("/");
+    if (client === null || owner === null) router.replace("/sign-in");
   }, [client, owner, router]);
 
   return client && owner ? <WelcomeFlow key={owner} client={client} owner={owner} />

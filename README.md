@@ -27,7 +27,7 @@ After the Goals migration is applied, open **SQL Editor → New query** in the s
 1. Install Node.js 22 or newer and pnpm. Run `pnpm install`.
 2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
 3. Run `pnpm dev` and open http://localhost:3000.
-4. Enter your email, open the message, and enter the code in the app. Check that it opens **Today**. Refresh to check that the session persists, then use **Account** to sign out.
+4. From the public home page, choose **Get started**, or open `/sign-in` directly. Enter your email, then enter the code from the message. Check that it opens **Today**. Refresh to check that the session persists, then use **Account → Sign out**.
 
 Run `pnpm build` to check the production build and `pnpm start` to serve it locally. The build can run without Supabase credentials. Set both environment variables before building a deployment that will send sign-in codes.
 

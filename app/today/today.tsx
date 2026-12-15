@@ -191,7 +191,7 @@ export default function Today() {
       {client === null || userId === null ? (
         <section className={panel}>
           <p className="mb-4">Sign in to see what’s on your plan today.</p>
-          <Link className={primary} href="/">Go to sign-in</Link>
+          <Link className={primary} href="/sign-in">Go to sign-in</Link>
         </section>
       ) : reason ? (
         <div className={panel}>

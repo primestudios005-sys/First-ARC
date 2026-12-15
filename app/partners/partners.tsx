@@ -274,7 +274,7 @@ export default function Partners() {
       <p className="pb-2 text-muted">Share an invite code or enter a friend’s code. You can have up to five partners. Send a preset cheer, or remove a partner whenever you want.</p>
       <Link href="/help#partners" className="inline-flex min-h-11 items-center underline">Read more about partners</Link>
     </details>
-    {client === null || user === null ? <Link className={primary} href="/">Go to sign-in</Link>
+    {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
       : !client || !user ? <p role="status">Loading your account…</p>
       : <PartnerControls key={user.id} client={client} />}
   </>;

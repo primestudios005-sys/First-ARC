@@ -9,7 +9,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Sign in | First Arc",
+  title: "First Arc",
   description: "First Arc growth planner and accountability tracker.",
   applicationName: appName,
   appleWebApp: { capable: true, title: appName, statusBarStyle: "default" },

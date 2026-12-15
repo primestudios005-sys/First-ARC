@@ -83,7 +83,7 @@ export default function Week() {
       {client === null || owner === null ? (
         <div className={panel}>
           <p className="mb-4">Sign in to see your week.</p>
-          <Link className={primary} href="/">Go to sign-in</Link>
+          <Link className={primary} href="/sign-in">Go to sign-in</Link>
         </div>
       ) : !monday || !sunday || !currentMonday || !owner ? (
         <p role="status">Loading your week…</p>

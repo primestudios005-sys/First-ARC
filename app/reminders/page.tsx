@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Email reminders | First Arc" };
 
 export default function RemindersPage() {
   return (
-    <PlannerPage>
+    <PlannerPage requiresSession>
       <ReminderSettings preview={process.env.VERCEL_ENV === "preview"} />
     </PlannerPage>
   );

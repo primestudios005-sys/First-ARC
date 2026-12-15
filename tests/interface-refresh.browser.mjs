@@ -43,7 +43,7 @@ try {
       return route.fulfill({ headers, json: [] });
     });
 
-    await page.goto(site);
+    await page.goto(site + "/sign-in");
     await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
     assert.equal(await page.evaluate(() => window.firstTheme), "dark");
@@ -55,7 +55,7 @@ try {
       await page.goto(`${site}/settings`);
       await page.getByLabel("Theme", { exact: true }).selectOption(theme);
       await page.evaluate(() => localStorage.removeItem("sb-arc-fixture-auth-token"));
-      await page.goto(site);
+      await page.goto(site + "/sign-in");
       await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
       await page.getByLabel("Email address").waitFor();
       await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session);

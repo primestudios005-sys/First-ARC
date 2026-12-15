@@ -128,7 +128,7 @@ export default function ReminderSettings({ preview }: { preview: boolean }) {
       {preview && <p className="mb-4 text-sm text-muted">This preview saves preferences. Email delivery is disabled here.</p>}
       {client === null || owner === null ? (
         <div className={panel}><p className="mb-4">Sign in to manage your email reminders.</p>
-          <Link className={primary} href="/">Go to sign-in</Link></div>
+          <Link className={primary} href="/sign-in">Go to sign-in</Link></div>
       ) : !client || !owner || accountZone === undefined ? (
         <p role="status">Loading your reminder preferences…</p>
       ) : <Preferences key={owner} client={client} owner={owner} accountZone={accountZone} />}
