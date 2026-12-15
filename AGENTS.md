@@ -11,16 +11,26 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - [x] Optional reminders and account Settings.
 - [x] Help for shipped features.
 - [x] Welcome and replayable tour.
+- [x] Install on phone.
 
 ## Release order
 
-1. Install on phone (current task).
-2. Simple accountability partner. Keep private notes visible only to their author.
-3. Interface design refresh (last).
+1. Simple accountability partner (current). Database, screen, Help, and tour are ready for preview testing.
+2. Interface design refresh (last).
 
 Optional AI help is on hold. Payments, public feeds, chat, and leaderboards are outside scope.
 
 Old planned totals can change when plans are edited because previous schedule versions are not stored. Recorded check-in dates and outcomes are preserved.
+
+## Accountability partner
+
+- A user connects with a friend using an invite code. They see each other's basic progress and send preset cheers.
+- Codes use eight easy-to-read characters with no look-alikes. They are single use, expire after seven days, and can be cancelled.
+- Connections are mutual. Each person can have up to five partners. Self-connections and duplicates are disallowed. Either person can remove the connection at any time, which stops access immediately.
+- Partners may only ever see these progress fields: display name (or "Partner"), current streak, this week's counts (done, partly done, skipped, not checked in), and the date of the last check-in. Progress uses the owner's saved time zone. Goals, activities, notes, reviews, settings, and email addresses stay private.
+- Cheers are limited to three per partner per day and use these presets only: "Keep going!", "Proud of you!", "You've got this!", "Great streak!", and "Nice work this week!". No free text, emails, or push notifications.
+- This feature excludes chat, public profiles, user search, groups, leaderboards, sharing goal names, and AI.
+- The interface design refresh comes last. Optional AI help is on hold.
 
 ## Stack and data
 
@@ -36,7 +46,7 @@ Old planned totals can change when plans are edited because previous schedule ve
 - Mobile-first, dark, and minimal. Background #0A0A0C, panels #131418, text #EEF0F3, silver #C9CDD3, crimson #B3121E.
 - Use the existing logo in `public/brand`, sharp corners, large controls, readable contrast, and plain sentence-case wording.
 - After the interface design refresh, update the app icon and theme colours to match.
-- Bottom navigation is Today, Goals, Activities, Week, and Help.
+- Bottom navigation is Today, Goals, Activities, Week, Partners, and Help.
 
 ## Working rules
 

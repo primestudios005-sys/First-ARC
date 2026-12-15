@@ -185,3 +185,23 @@ Use the **Install First Arc** section in Help. On Android, Chrome offers its own
 Test from the HTTPS Vercel preview. Open the installed icon, sign in, close and reopen the app, then sign out. Check that the app opens without browser tabs and that sign-out survives reopening. With the app installed, turn off your connection and reload to see the offline message. First Arc needs an internet connection for your planner. The service worker never caches app pages, API calls, or user data.
 
 The install manifest and viewport theme share `app/pwa/config.ts`. The icons in `public/icons` use the arc and arrow from the existing logo. No migration is needed.
+
+## Accountability partner database
+
+Run [the accountability partner migration](supabase/migrations/20261215120000_accountability_partners.sql) once after the earlier migrations, including Account Settings and Welcome and Tour. It can run before the Partners screen ships. Run the rollback-only integration test on a disposable database with all migrations applied.
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/accountability_partners.sql
+```
+
+Partner summaries use the owner's saved time zone, with UTC when no fixed zone has been saved. Weeks begin on Monday. The weekly summary counts missed fixed slots through the owner's local date. Flexible weekly targets have no fixed missed slots. Invites expire after seven days. Five failed guesses trigger a one-hour window limit, and the three-cheer daily limit per recipient resets at midnight UTC.
+
+### Test Partners with two accounts
+
+1. Open Partners in two separate browser profiles signed in with different test accounts. From the first account, create and copy an invite. Paste it in the second account and choose Connect.
+2. Refresh Partners in the first account. Both accounts should see each other's summary and none of the private planner details. Try the used code again and check the message.
+3. Send a preset cheer from one account and refresh Partners in the other. Send three cheers to that partner, then try a fourth to check the limit.
+4. Choose Remove partner. Check that Keep partner leaves the connection in place. Confirm removal, then refresh on the other account and check that both summaries are gone.
+5. Open the Partners help and replay the tour from Help. On a phone, check that every bottom navigation item fits.
+
+The browser test uses Playwright with a fake Supabase session and mocked RPCs. Start a local build on port 3193 with `NEXT_PUBLIC_SUPABASE_URL=https://arc-fixture.test` and any nonempty fixture publishable key. Install Playwright and its Chromium browser in a scratch directory, set `PLAYWRIGHT_ROOT` to that directory, then run `node tests/partners.browser.mjs`.
