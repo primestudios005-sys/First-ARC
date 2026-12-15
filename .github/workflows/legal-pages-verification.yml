@@ -37,5 +37,14 @@ jobs:
           node tests/legal-pages.browser.mjs
       - name: Check the hosted preview pages as a signed-out visitor
         run: |
-          curl -fsS 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/privacy' | grep -Fq '<title>Privacy Policy | First Arc</title>'
-          curl -fsS 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/terms' | grep -Fq '<title>Terms of Service | First Arc</title>'
+          for path in privacy terms; do
+            target="$RUNNER_TEMP/first-arc-$path.html"
+            status="$(curl -sS --max-time 20 --output "$target" --write-out '%{http_code}' 'https://first-arc-git-codex-legal-pages-primestudios005-sys.vercel.app/'"${path}")"
+            echo "/$path returned HTTP $status"
+            test "$status" = 200
+            case "$path" in
+              privacy) title="Privacy Policy" ;;
+              terms) title="Terms of Service" ;;
+            esac
+            grep -Fq "$title | First Arc" "$target"
+          done
