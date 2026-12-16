@@ -48,11 +48,11 @@ try {
       const category = page.getByRole("combobox", { name: /^Category/ });
       await message.fill("   ");
       await submit.click();
-      await page.getByRole("alert").getByText("Please enter a message.").waitFor();
+      await page.getByRole("alert").filter({ hasText: "Please enter a message." }).waitFor();
       await message.fill("x".repeat(2001));
       await page.getByText("2,001 / 2,000 characters").waitFor();
       await submit.click();
-      await page.getByRole("alert").getByText("Please keep your message to 2,000 characters.").waitFor();
+      await page.getByRole("alert").filter({ hasText: "Please keep your message to 2,000 characters." }).waitFor();
       assert.equal(submissions.length, 0);
 
       await category.selectOption("idea");
@@ -60,16 +60,16 @@ try {
       await message.fill("A tester suggestion");
       result = "error";
       await submit.click();
-      await page.getByRole("alert").getByText(/Your message is still here/).waitFor();
+      await page.getByRole("alert").filter({ hasText: /Your message is still here/ }).waitFor();
       assert.equal(await message.inputValue(), "A tester suggestion");
       assert.equal(await permission.isChecked(), true);
       result = "rate_limited";
       await submit.click();
-      await page.getByRole("alert").getByText(/feedback limit/).waitFor();
+      await page.getByRole("alert").filter({ hasText: /feedback limit/ }).waitFor();
       assert.equal(await message.inputValue(), "A tester suggestion");
       result = "sent";
       await submit.click();
-      await page.getByRole("status").getByText("Thanks for helping us improve First Arc.").waitFor();
+      await page.getByRole("status").filter({ hasText: "Thanks for helping us improve First Arc." }).waitFor();
       assert.equal(await message.inputValue(), "");
       assert.equal(await permission.isChecked(), false);
       assert.equal(await category.inputValue(), "broken");

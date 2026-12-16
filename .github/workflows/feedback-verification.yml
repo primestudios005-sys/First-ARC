@@ -35,4 +35,57 @@ jobs:
   database:
     runs-on: ubuntu-latest
     services:
-    
+      database:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run migrations and database tests
+        env:
+          DB_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          {
+            cat <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role;
+          create schema auth;
+          grant usage on schema auth to authenticated;
+          create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
+          create function auth.uid() returns uuid language sql stable
+            as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+          create schema cron;
+          create table cron.test_jobs (job_name text primary key, schedule text, command text);
+          create function cron.schedule(text, text, text) returns bigint language sql
+            as $$ insert into cron.test_jobs values ($1, $2, $3) returning 1::bigint $$;
+          SQL
+            cat supabase/migrations/20261214150000_goals.sql
+            cat supabase/migrations/20261214160000_activities.sql
+            cat supabase/migrations/20261214170000_check_ins.sql
+            cat supabase/tests/activities.sql
+            cat supabase/tests/check_ins.sql
+            cat supabase/migrations/20261214193000_weekly_reviews.sql
+            cat supabase/tests/weekly_reviews.sql
+            cat supabase/migrations/20261214203000_email_reminders.sql
+            cat supabase/tests/email_reminders.sql
+            cat supabase/migrations/20261215090000_account_settings.sql
+            cat supabase/tests/account_settings.sql
+            cat supabase/migrations/20261215100000_welcome_tour.sql
+            cat supabase/tests/welcome_tour.sql
+            cat supabase/migrations/20261215120000_accountability_partners.sql
+            cat supabase/tests/accountability_partners.sql
+            cat supabase/migrations/20261216100000_feedback.sql
+            cat supabase/tests/feedback.sql
+            cat <<'SQL'
+          do $$ begin
+            assert exists (select 1 from cron.test_jobs where job_name = 'first-arc-feedback-retention'
+              and schedule = '0 3 * * *' and command = 'select public.purge_expired_first_arc_feedback();');
+          end $$;
+          SQL
+          } | docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1
