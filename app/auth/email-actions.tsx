@@ -43,7 +43,7 @@ export function ForgotPassword() {
 
   return <section className={`${panel} space-y-4`}>
     <h1 className="text-3xl font-semibold">Reset your password</h1>
-    {requested ? <p role="status">{recoveryNotice}</p> : <form onSubmit={submit} className="space-y-4">
+    {requested ? <><p role="status">{recoveryNotice}</p><p>Open the link in the browser where you requested it.</p></> : <form onSubmit={submit} className="space-y-4">
       <label className="block space-y-2">Email address
         <input type="email" autoComplete="email" required className={field} value={email}
           onChange={(event) => setEmail(event.target.value)} disabled={pending} />
@@ -56,9 +56,7 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
   const client = useSupabase();
-  const params = useEmailLink();
-  const hash = params.get("token_hash");
-  const validLink = Boolean(hash && params.get("type") === "recovery");
+  const code = useSearchParams().get("code");
   const verified = useRef<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const [password, setPassword] = useState("");
@@ -68,13 +66,13 @@ export function ResetPassword() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!client || pending || !hash || !validLink) return;
+    if (!client || pending || !code) return;
     setPending(true);
     setError("");
     try {
       if (!verified.current) {
-        const response = await client.auth.verifyOtp({ token_hash: hash, type: "recovery" });
-        if (response.error || !response.data.session) {
+        const response = await client.auth.exchangeCodeForSession(code);
+        if (response.error || !response.data.session || response.data.redirectType !== "recovery") {
           setInvalid(true);
           return;
         }
@@ -106,8 +104,8 @@ export function ResetPassword() {
     {notice ? <>
       <p role="status">{notice}</p>
       <Link href="/today" className={primary}>Open Today</Link>
-    </> : !validLink || invalid ? <>
-      <p role="alert">This password reset link has expired or already been used.</p>
+    </> : !code || invalid ? <>
+      <p role="alert">This password reset link has expired, was already used, or was opened in a different browser.</p>
       <Link href="/forgot-password" className={primary}>Request a new link</Link>
     </> : <form onSubmit={submit} className="space-y-4">
       <PasswordField label="New password" value={password} onChange={setPassword} isNew disabled={pending} />

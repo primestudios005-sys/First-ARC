@@ -41,8 +41,12 @@ try {
           if (req.postDataJSON().token_hash === "expired") return json({ error_code: "otp_expired", msg: "Expired" }, 403);
           return json(session());
         }
-        if (path === "token") return req.postDataJSON().password === "wrong-password"
-          ? json({ error_code: "invalid_credentials", msg: "Invalid login" }, 400) : json(session());
+        if (path === "token") {
+          const body = req.postDataJSON();
+          if (body.auth_code === "expired") return json({ error_code: "flow_state_expired", msg: "Expired" }, 400);
+          if (body.password === "wrong-password") return json({ error_code: "invalid_credentials", msg: "Invalid login" }, 400);
+          return json(session());
+        }
         if (path === "user" && req.method() === "PUT") {
           if (req.postDataJSON().password) hasPassword = true;
           return json(user);
@@ -66,7 +70,7 @@ try {
       assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("type"), "text");
       await goto("/forgot-password");
       await page.getByRole("button", { name: "Send reset link" }).waitFor();
-      await goto("/reset-password#token_hash=fixture&type=recovery");
+      await goto("/reset-password?code=fixture");
       await page.getByLabel("New password", { exact: true }).waitFor();
 
       if (width === 390 && theme === "light") {
@@ -101,12 +105,20 @@ try {
         }
         assert.ok(events.filter((event) => event.path === "recover").every((event) =>
           event.query.get("redirect_to").startsWith(site + "/reset-password")));
-        await goto("/reset-password#token_hash=expired&type=recovery");
+        await goto("/forgot-password");
+        await page.getByLabel("Email address").fill(email);
+        await page.getByRole("button", { name: "Send reset link" }).click();
+        await page.getByRole("status").waitFor();
+        await goto("/reset-password?code=expired");
         await page.getByLabel("New password", { exact: true }).fill("a-new-password");
         await page.getByRole("button", { name: "Save password" }).click();
         await page.getByRole("link", { name: "Request a new link" }).waitFor();
 
-        await goto("/reset-password#token_hash=fixture&type=recovery");
+        await goto("/forgot-password");
+        await page.getByLabel("Email address").fill(email);
+        await page.getByRole("button", { name: "Send reset link" }).click();
+        await page.getByRole("status").waitFor();
+        await goto("/reset-password?code=fixture");
         await page.getByLabel("New password", { exact: true }).fill("a-new-password");
         await page.getByRole("button", { name: "Save password" }).click();
         await page.getByText(/Password saved/).waitFor();

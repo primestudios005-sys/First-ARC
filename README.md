@@ -237,7 +237,7 @@ In **Authentication → Emails → Templates**, use these bodies. Keep **Magic l
 
 ```html
 <h2>Set your First Arc password</h2>
-<p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=recovery">Set a password</a></p>
+<p><a href="{{ .ConfirmationURL }}">Set a password</a></p>
 <p>If you did not ask to set or reset your password, you can ignore this email.</p>
 ```
 
@@ -249,4 +249,4 @@ In **Authentication → Emails → Templates**, use these bodies. Keep **Magic l
 <p>If you did not request this change, you can ignore this email.</p>
 ```
 
-Test with a disposable account. Confirm a new password account, and use the same verified address with Google and an email code to check that it opens the same data. Try a wrong password, resend cooldown, an expired or used link, a password reset for a passwordless account, email confirmation, other-session sign-out, and deletion. Automated browser tests mock Supabase and send no email.
+Test with a disposable account. Confirm a new password account, and use the same verified address with Google and an email code to check that it opens the same data. Open the reset link in the same browser that requested it. Try a wrong password, resend cooldown, an expired or used link, a password reset for a passwordless account, email confirmation, other-session sign-out, and deletion. Automated browser tests mock Supabase and send no email.
