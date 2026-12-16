@@ -7,7 +7,7 @@ insert into auth.users (id, email) values
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'db000000-0000-4000-8000-000000000001', true);
-do $
+do $$
 declare
   bad_message text;
 begin
