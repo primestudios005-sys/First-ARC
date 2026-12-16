@@ -6,6 +6,7 @@ First Arc helps people bring their own growth plan, see what to do today, record
 
 - [x] Email one-time code sign-in and mobile navigation.
 - [x] Google sign-in shipped in PR #19 alongside email one-time code sign-in.
+- [x] Tester feedback shipped in PR #20. The migration is `20261216100000_feedback.sql`. The daily Supabase Cron job `first-arc-feedback-retention` deletes feedback older than 12 months.
 - [x] Goals, milestones, progress arcs, and activities with video links.
 - [x] Today, check-ins, Week, and weekly reviews.
 - [x] Streaks and a gentle way to adjust plans after missed days.
