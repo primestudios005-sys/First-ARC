@@ -44,12 +44,15 @@ try {
         return route.fulfill({ headers, json: result[resource] ?? null });
       });
       await page.goto(site + "/dashboard");
+      assert.equal(new URL(page.url()).pathname, "/home");
       await page.getByRole("heading", { name: /^Good .*Robin$/ }).waitFor();
       await page.getByRole("img", { name: "1 of 1 covered, 0 done and 1 partly done" }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Partly done" }).count(), 0);
       assert.equal(await page.getByRole("link", { name: "Check in" }).getAttribute("href"), "/today");
       const nav = page.getByRole("navigation", { name: "Planner" });
-      assert.equal(await nav.getByRole("link", { name: "Dashboard" }).getAttribute("aria-current"), "page");
+      assert.equal(await nav.getByRole("link").first().textContent(), "Home");
+      assert.equal(await nav.getByRole("link", { name: "Home" }).getAttribute("aria-current"), "page");
+      await page.getByRole("heading", { name: "Your goals, kept in sight." }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (width < 768) {
         for (const link of await nav.getByRole("link").all()) {
@@ -62,13 +65,13 @@ try {
       if (width === 390 && colorScheme === "light") {
         await page.getByRole("link", { name: "New goal" }).click();
         await page.getByRole("heading", { name: "New goal" }).waitFor();
-        await page.goto(site + "/dashboard");
+        await page.goto(site + "/home");
         await page.getByRole("link", { name: "New activity" }).click();
         await page.getByRole("heading", { name: "New activity" }).waitFor();
         await page.goto(site + "/sign-in");
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         empty = true;
-        await page.goto(site + "/dashboard");
+        await page.goto(site + "/home");
         await page.getByRole("link", { name: "Add a goal" }).waitFor();
         await page.getByRole("img", { name: "No activities planned this week" }).waitFor();
       }

@@ -5,7 +5,7 @@ import { useSignedIn } from "./auth-session";
 
 export function HomeAction() {
   const signedIn = useSignedIn();
-  return <Link className="arc-primary" href={signedIn ? "/today" : "/sign-in"}>
-    {signedIn ? "Open Today" : "Get started"}
+  return <Link className="arc-primary" href={signedIn ? "/home" : "/sign-in"}>
+    {signedIn ? "Open Home" : "Get started"}
   </Link>;
 }

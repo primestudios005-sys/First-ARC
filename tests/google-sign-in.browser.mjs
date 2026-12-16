@@ -137,7 +137,7 @@ try {
         await page.getByRole("button", { name: "Send code", exact: true }).click();
         await page.getByLabel("Email code").fill("123456");
         await page.getByRole("button", { name: "Verify code", exact: true }).click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         await page.goto(site + "/goals");
         await page.getByText(ownGoal, { exact: true }).waitFor();
         await page.goto(site + "/settings");
@@ -146,7 +146,7 @@ try {
 
         mode = "success";
         await google.click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         assert.equal(exchanges, 2, "one code exchange per callback");
         await page.goto(site + "/goals");
         await page.getByText(ownGoal, { exact: true }).waitFor();
@@ -158,7 +158,7 @@ try {
         await page.getByLabel("Email address").fill(email);
         await page.getByLabel("Password", { exact: true }).fill("fixture-password");
         await page.getByRole("button", { name: "Sign in with password" }).click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         await page.goto(site + "/goals");
         await page.getByText(ownGoal, { exact: true }).waitFor();
         assert.equal(sameOwnerReads, 3, "Email code, Google, and password read the same owner’s goals");

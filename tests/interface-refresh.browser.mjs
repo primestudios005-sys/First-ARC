@@ -59,7 +59,7 @@ try {
       await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
       await page.getByLabel("Email address").waitFor();
       await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session);
-      for (const path of ["/", "/today", "/dashboard", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
+      for (const path of ["/", "/today", "/home", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
         newAccount = path === "/welcome";
         await page.goto(site + path);
         if (newAccount) await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();

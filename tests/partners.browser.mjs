@@ -120,7 +120,7 @@ try {
   await page.goto(`${site}/help#partners`);
   await page.getByText(/limit resets at midnight UTC/).waitFor();
   await page.getByRole("link", { name: "Replay the tour" }).click();
-  for (const step of ["Today", "Dashboard", "Goals", "Activities", "Week"]) {
+  for (const step of ["Home", "Today", "Goals", "Activities", "Week"]) {
     await page.getByRole("heading", { name: step, exact: true }).waitFor();
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }

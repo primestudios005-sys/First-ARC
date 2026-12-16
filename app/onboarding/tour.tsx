@@ -17,7 +17,7 @@ export default function Tour({ onExit }: { onExit?: (outcome: "finished" | "skip
   useEffect(() => { heading.current?.focus(); }, [index]);
 
   function exit(outcome: "finished" | "skipped") {
-    exitTour(outcome, () => router.replace("/today?onboarding=done"), onExit);
+    exitTour(outcome, () => router.replace("/home?onboarding=done"), onExit);
   }
 
   return (

@@ -1,6 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { homeDescription, homeHeadline } from "../home-copy";
+import { checkOnboarding } from "../onboarding/state";
 import { useEffect, useState } from "react";
 import { button, panel } from "../activities/activity-form";
 import { GoalProgress } from "../goals/goal-progress";
@@ -142,6 +146,7 @@ function DashboardContent({ data, today }: { data: DashboardData; today: string 
 
 export default function Dashboard() {
   const client = useSupabase();
+  const router = useRouter();
   const [owner, setOwner] = useState<string | null>(null);
   const [profile, setProfile] = useState<{ owner: string; data: AccountSettings | null }>();
   const [result, setResult] = useState<{ owner: string; date: string; data: DashboardData | null }>();
@@ -155,6 +160,15 @@ export default function Dashboard() {
     const { data } = client.auth.onAuthStateChange((_event, session) => setOwner(session?.user.id ?? null));
     return () => data.subscription.unsubscribe();
   }, [client]);
+
+  useEffect(() => {
+    if (!client || !owner || new URLSearchParams(window.location.search).get("onboarding") === "done") return;
+    const controller = new AbortController();
+    void checkOnboarding(client, owner, controller.signal).then((step) => {
+      if (step && !controller.signal.aborted) router.replace("/welcome");
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [client, owner, router]);
 
   useEffect(() => {
     if (!client || !owner) return;
@@ -183,22 +197,30 @@ export default function Dashboard() {
   const name = settings?.display_name.trim().split(/\s+/)[0];
   const hour = today ? Number(new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23",
     timeZone: settings?.time_zone ?? undefined }).format(new Date())) : null;
-  const greeting = hour === null ? "Dashboard" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const greeting = hour === null ? "Home" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return <div className="space-y-6">
+    <section className="grid items-center gap-6 border-b border-line pb-6 sm:grid-cols-[minmax(0,1fr)_9rem]" aria-labelledby="home-heading">
+      <div className="space-y-3">
+        <h1 id="home-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">{homeHeadline}</h1>
+        <p className="max-w-prose text-muted">{homeDescription}</p>
+        <Link className={quietLink} href="/#how-it-works">How it works</Link>
+      </div>
+      <Image src="/brand/first-arc-mark.svg" alt="" width={694} height={704} unoptimized className="mx-auto h-auto w-24 sm:w-36" />
+    </section>
     <header className="space-y-2">
       {today && <p className="text-sm text-muted">{longDate.format(midnight(today))}</p>}
-      <h1 className="break-words text-3xl font-semibold">{greeting}{name && `, ${name}`}</h1>
+      <h2 className="break-words text-2xl font-semibold">{greeting}{name && `, ${name}`}</h2>
       <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
         {quickActions.map(([label, href]) => <Link className={button} key={href} href={href}>{label}</Link>)}
       </nav>
     </header>
     <details className="border-y border-line">
-      <summary className="min-h-11 arc-help py-2.5">Help with dashboard <span aria-hidden="true">?</span></summary>
+      <summary className="min-h-11 arc-help py-2.5">Help with home <span aria-hidden="true">?</span></summary>
       <p className="pb-3 text-sm text-muted">See how your week is going. Open Today to record or change a check-in.</p>
     </details>
     {current === null || (owner && failedProfile === owner) ? <section className="space-y-3" role="alert">
-      <p>Could not load your Dashboard. Check your connection and try again.</p>
+      <p>Could not load your Home page. Check your connection and try again.</p>
       <button type="button" className={button} onClick={() => {
         setResult(undefined); setFailedProfile(undefined); setRevision((value) => value + 1);
       }}>Try again</button>

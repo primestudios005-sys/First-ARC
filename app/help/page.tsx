@@ -52,9 +52,9 @@ export default function HelpPage() {
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
-          <h2 className="text-xl font-semibold">Dashboard</h2>
+          <h2 className="text-xl font-semibold">Home</h2>
           <p>See what you’ve covered this week, how it relates to your goals, and what needs attention. Open Today when you want to check in.</p>
-          <Link href="/dashboard" className="inline-flex min-h-11 items-center underline">Open Dashboard</Link>
+          <Link href="/home" className="inline-flex min-h-11 items-center underline">Open Home</Link>
         </section>
         <section id="partners" className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Partners</h2>

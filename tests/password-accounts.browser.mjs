@@ -122,7 +122,7 @@ try {
         await goto("/auth/email#token_hash=fixture&type=signup");
         await page.getByRole("button", { name: "Confirm email" }).click();
         await page.getByRole("link", { name: "Continue to First Arc" }).click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         await goto("/settings");
         await page.getByRole("link", { name: "Set a password" }).waitFor();
         await page.getByRole("button", { name: "Sign out", exact: true }).click();

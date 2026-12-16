@@ -46,7 +46,7 @@ export default function SignIn() {
   }, [client]);
 
   useEffect(() => {
-    if (signedIn) router.replace("/today");
+    if (signedIn) router.replace("/home");
   }, [router, signedIn]);
 
   useEffect(() => {
@@ -148,13 +148,13 @@ export default function SignIn() {
           setError(error.code === "email_not_confirmed" ? "Confirm your email before signing in."
             : error.status === 429 ? "Too many attempts. Please wait and try again."
             : "That email and password didn’t work. Try again, reset your password, or use an email code.");
-        } else router.replace("/today");
+        } else router.replace("/home");
       } else if (sentTo) {
         const { error } = await client.auth.verifyOtp({
           email: sentTo, token: token.trim(), type: "email",
         });
         if (error) setError("That code could not be verified. Check it or request a new code.");
-        else router.replace("/today");
+        else router.replace("/home");
       } else {
         const address = email.trim();
         const { error } = await client.auth.signInWithOtp({ email: address, options: { emailRedirectTo: authEmailReturn("/auth/email") } });
