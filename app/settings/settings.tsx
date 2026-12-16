@@ -205,13 +205,14 @@ export default function Settings() {
       <h1 className="mb-4 text-3xl font-semibold">Settings</h1>
       <details className={`mb-5 ${panel} py-2`}>
         <summary className="min-h-11 arc-help py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-muted">Update your name or time zone, manage reminders, or download a copy of your data before deleting your account.</p>
+        <p className="pb-2 text-muted">Update your name or time zone, manage reminders, download a copy of your data before deleting your account, or send feedback about First Arc.</p>
       </details>
       <div className="mb-4"><ThemeSettings /></div>
       <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>
       {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>
         : <AccountControls key={user.id} client={client} user={user} />}
+      <Link className={`mt-5 ${button}`} href="/feedback?from=settings">Send feedback</Link>
       <nav aria-label="Legal" className="mt-5 flex flex-wrap gap-2"><LegalLinks /></nav>
     </>
   );
