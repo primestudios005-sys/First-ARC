@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { calendarDate } from "../today/schedule";
 import type { WeekActivity, WeekCheckIn, WeekGoal } from "../planning";
 
-type ActivityRow = Omit<WeekActivity, "createdDate"> & { created_at: string };
+type ActivityRow = Omit<WeekActivity, "createdDate"> & { created_at: string; watched: boolean };
 
-async function allRows<T>(
+export async function allRows<T>(
   read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
   signal: AbortSignal,
 ) {
@@ -31,7 +31,7 @@ export async function loadPlanningHistory(
 ) {
   const [rows, entries] = await Promise.all([
     allRows<ActivityRow>((from, to) => client.from("activities")
-      .select("id,title,type,status,goal_id,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,created_at")
+      .select("id,title,type,status,goal_id,start_date,end_date,due_date,repeat_mode,weekdays,times_per_week,created_at,watched")
       .eq("user_id", owner).order("id").range(from, to).abortSignal(signal).returns<ActivityRow[]>(), signal),
     allRows<WeekCheckIn>((from, to) => {
       const query = client.from("check_ins").select("activity_id,local_date,status")
@@ -40,7 +40,7 @@ export async function loadPlanningHistory(
       return range.order("local_date").order("activity_id").range(from, to).abortSignal(signal).returns<WeekCheckIn[]>();
     }, signal),
   ]);
-  const activities: WeekActivity[] = rows.map(({ created_at, ...activity }) => ({
+  const activities = rows.map(({ created_at, ...activity }) => ({
     ...activity,
     createdDate: calendarDate(new Date(created_at), timeZone),
   }));

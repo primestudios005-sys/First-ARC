@@ -1,5 +1,6 @@
 const paths = {
   today: "M6 3v4m12-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m4 10 2 2 4-4",
+  dashboard: "M3 17a9 9 0 0 1 14-7m2 2a9 9 0 0 1 2 5M12 17l4-5M3 21h18",
   goals: "M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4 7-7m-3 0h3v3",
   activities: "M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1",
   week: "M4 19h16M6 15v-4m6 4V5m6 10V8",

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSupabase } from "../supabase";
 import { GoalProgress } from "./goal-progress";
@@ -111,13 +112,14 @@ function Milestones({ goal, busy, add, toggle, remove }: {
   );
 }
 
-export default function Goals() {
+export default function Goals({ startNew }: { startNew: boolean }) {
+  const router = useRouter();
   const client = useSupabase();
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loadedOwner, setLoadedOwner] = useState<string>();
   const [filter, setFilter] = useState<Status>("active");
-  const [editor, setEditor] = useState<Goal | "new" | null>(null);
+  const [editor, setEditor] = useState<Goal | "new" | null>(startNew ? "new" : null);
   const [deleteId, setDeleteId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -186,6 +188,11 @@ export default function Goals() {
   }
   const visible = loadedOwner === userId ? goals.filter((goal) => goal.status === filter) : [];
 
+  function closeEditor() {
+    setEditor(null);
+    if (startNew) router.replace("/goals", { scroll: false });
+  }
+
   async function saveGoal(values: GoalValues) {
     if (!client || !editor) return;
     const saved = await change(
@@ -196,7 +203,7 @@ export default function Goals() {
     );
     if (saved) {
       if (editor === "new") setFilter("active");
-      setEditor(null);
+      closeEditor();
     }
   }
 
@@ -235,7 +242,7 @@ export default function Goals() {
       </div>}
       {!loadFailed && loadedOwner !== userId && <p role="status">Loading goals…</p>}
       {editor && <div className="mb-5"><GoalForm key={editor === "new" ? "new" : editor.id}
-        goal={editor === "new" ? undefined : editor} busy={busy} onSave={saveGoal} onCancel={() => setEditor(null)} /></div>}
+        goal={editor === "new" ? undefined : editor} busy={busy} onSave={saveGoal} onCancel={closeEditor} /></div>}
       {!loadFailed && loadedOwner === userId && !editor && visible.length === 0 && (
         <div className={panel}>
           <p>{filter === "active" ? "No active goals yet. Add a goal to get started." : `No ${filter} goals yet. Switch to Active to see goals you’re working on.`}</p>

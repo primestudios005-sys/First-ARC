@@ -94,7 +94,7 @@ try {
       assert.deepEqual(plannerRequests, []);
       assert.deepEqual(authRequests, []);
       if (theme === "light" && width === 390) {
-        for (const path of ["/today", "/goals", "/activities", "/week", "/partners", "/settings", "/reminders", "/welcome"]) {
+        for (const path of ["/today", "/dashboard", "/goals", "/activities", "/week", "/partners", "/settings", "/reminders", "/welcome"]) {
           await page.goto(site + path);
           await page.waitForURL("**/sign-in");
           await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();

@@ -238,3 +238,11 @@ export function reduceHabit(activity: AdjustableActivity, choice: number[] | num
   if (!chosen.length || chosen.length >= current.length || chosen.some((day) => !current.includes(day))) return null;
   return { repeat_mode: "weekdays", weekdays: chosen, times_per_week: null };
 }
+
+export function weekTotals(goals: readonly { totals: Totals }[]) {
+  const totals = blank();
+  for (const { totals: goal } of goals) {
+    for (const key of Object.keys(totals) as (keyof Totals)[]) totals[key] += goal[key];
+  }
+  return totals;
+}

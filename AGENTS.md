@@ -24,6 +24,11 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - The project owner applied the Supabase Auth settings and email templates documented in the README.
 - The app uses a shared password checklist and a typed 8-digit recovery code. Supabase recovery codes expire after 600 seconds and are verified when a new password is submitted.
 
+## Dashboard follow-up
+
+- The separate Dashboard is a read-only weekly overview. Today stays the sign-in and installed app landing page.
+- Reuse Week’s planning calculation, Today’s schedule and the existing streak rules.
+
 ## Release plan
 
 The planned First Arc release is complete.
@@ -55,7 +60,7 @@ Old planned totals can change when plans are edited because previous schedule ve
 - Mobile-first, minimal, and accessible. Use the light and dark CSS tokens in `app/globals.css` and Inter.
 - Use `public/brand/first-arc.png` as the source artwork. The interface uses the corresponding light and dark SVGs. Keep the SVGs and install icons aligned with that artwork.
 - Use thin borders, modest corner radii, 44px controls, and plain sentence-case wording.
-- On phones, the bottom navigation shows Today, Goals, Activities, Week, and Partners, with Help under Account. On desktop all six links are in the header.
+- On phones, the bottom navigation shows Today, Dashboard, Goals, Activities, Week, and Partners, with Help under Account. On desktop all seven links are in the header.
 
 ## Working rules
 
