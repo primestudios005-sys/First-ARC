@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 const links = [
-  ["How it works", "#how-it-works"], ["Features", "#features"], ["Quotes", "#quotes"],
+  ["How it works", "#how-it-works"], ["Features", "#features"], ["Questions", "#questions"],
 ] as const;
 
 const steps = [
@@ -41,13 +41,16 @@ const features = [
   ["Accountability partners", "Share a progress summary with a friend and send preset cheers."],
 ] as const;
 
-const quotes = [
-  "Start small. Show up again tomorrow.",
-  "Progress is the sum of ordinary days.",
-  "A plan only matters on the days you follow it.",
-  "Missing a day is information, not failure.",
-  "Consistency beats intensity.",
-];
+const questions = [
+  ["Who can see my goals?", "Only you. People you connect with through Partners can see your display name, current streak, this week’s check-in counts, and the date of your last check-in. They never see your goals, activities, notes, reviews, settings, or email address."],
+  ["How can I sign in?", "With Google, an email code, or an email and password."],
+  ["What if I miss a day?", "Your check-ins stay. When an activity is overdue or you’ve missed a recent habit day, you can choose a new date, keep fewer habit days, lower a weekly target, or set an activity aside."],
+  ["Can I take my data with me?", <>
+    Yes. In Settings you can download a JSON copy of your data or delete your account.{" "}
+    <Link href="/privacy" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">Read the Privacy Policy</Link>
+  </>],
+  ["Will it send me a lot of email?", "Daily reminders are optional and can be turned on or off in Settings. They’re general and never include goal titles, activity details, or notes. First Arc also sends emails when you use features like email sign-in or password reset."],
+] as const;
 
 function SectionLinks() {
   return links.map(([label, target]) => <a key={target} href={target} className="arc-quiet">{label}</a>);
@@ -110,14 +113,15 @@ export default function Home() {
           </li>)}
         </ul>
       </section>
-      <section id="quotes" className="scroll-mt-6 border-y border-line bg-panel" aria-labelledby="quotes-title">
+      <section id="questions" className="scroll-mt-6 border-y border-line bg-panel" aria-labelledby="questions-title">
         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-          <h2 id="quotes-title" className="text-3xl font-semibold">Quotes</h2>
-          <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            {quotes.map((quote) => <li key={quote} className="border-t border-control pt-4">
-              <blockquote className="max-w-xs text-lg leading-relaxed">{quote}</blockquote>
-            </li>)}
-          </ul>
+          <h2 id="questions-title" className="text-3xl font-semibold">Questions</h2>
+          <div className="mt-6 max-w-3xl divide-y divide-control border-y border-control">
+            {questions.map(([question, answer]) => <details key={question}>
+              <summary className="min-h-11 cursor-pointer py-3 text-lg font-semibold">{question}</summary>
+              <p className="max-w-prose pb-4 leading-relaxed text-muted">{answer}</p>
+            </details>)}
+          </div>
         </div>
       </section>
       <section aria-label="Get started" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-5 py-12 sm:px-8 sm:py-16">
