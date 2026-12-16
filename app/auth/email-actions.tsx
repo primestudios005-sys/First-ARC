@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { field, panel, primary } from "../activities/activity-form";
 import { useSupabase } from "../supabase";
+import { meetsPasswordRules } from "./password-rules";
 import PasswordField from "./password-field";
 import { authEmailReturn, finishPasswordChange } from "./password-session";
 
@@ -19,7 +20,7 @@ function useEmailLink() {
   return hash ? new URLSearchParams(hash.slice(1)) : query;
 }
 
-const recoveryNotice = "If that address has a First Arc account, we’ll send a link to set a password.";
+const recoveryNotice = "If that address has a First Arc account, we’ll send an 8-digit code to set a password.";
 
 export function ForgotPassword() {
   const client = useSupabase();
@@ -43,12 +44,12 @@ export function ForgotPassword() {
 
   return <section className={`${panel} space-y-4`}>
     <h1 className="text-3xl font-semibold">Reset your password</h1>
-    {requested ? <><p role="status">{recoveryNotice}</p><p>Open the link in the browser where you requested it.</p></> : <form onSubmit={submit} className="space-y-4">
+    {requested ? <><p role="status">{recoveryNotice}</p><p>Enter the code within 10 minutes on any browser or device.</p><Link href="/reset-password" className={primary}>Enter reset code</Link></> : <form onSubmit={submit} className="space-y-4">
       <label className="block space-y-2">Email address
         <input type="email" autoComplete="email" required className={field} value={email}
           onChange={(event) => setEmail(event.target.value)} disabled={pending} />
       </label>
-      <button className={primary} disabled={!client || pending}>{pending ? "Requesting…" : "Send reset link"}</button>
+      <button className={primary} disabled={!client || pending}>{pending ? "Requesting…" : "Send reset code"}</button>
     </form>}
     <Link className="arc-quiet underline" href="/sign-in">Back to sign in</Link>
   </section>;
@@ -56,7 +57,9 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
   const client = useSupabase();
-  const code = useSearchParams().get("code");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [claimed, setClaimed] = useState(false);
   const verified = useRef<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const [password, setPassword] = useState("");
@@ -66,21 +69,25 @@ export function ResetPassword() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!client || pending || !code) return;
+    if (!client || pending || !meetsPasswordRules(password) || (!verified.current && (!email.trim() || !/^[0-9]{8}$/.test(code)))) return;
     setPending(true);
     setError("");
     try {
       if (!verified.current) {
-        let recoverySession = false;
-        const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
-          if (event === "PASSWORD_RECOVERY") recoverySession = true;
-        });
-        const response = await client.auth.exchangeCodeForSession(code).finally(() => subscription.unsubscribe());
-        if (response.error || !response.data.session || !recoverySession) {
-          setInvalid(true);
+        const response = await client.auth.verifyOtp({ email: email.trim(), token: code, type: "recovery" });
+        if (response.error || !response.data.session) {
+          if (response.error?.status === 429) {
+            setError("Too many attempts. Please wait and try again.");
+          } else if (response.error?.status && response.error.status >= 500) {
+            setError("We couldn’t check your code. Try again shortly.");
+          } else {
+            setInvalid(true);
+          }
           return;
         }
         verified.current = response.data.session.user.id;
+        setClaimed(true);
+        setCode("");
       }
       const { data, error } = await client.auth.getUser();
       if (error || data.user?.id !== verified.current) {
@@ -89,15 +96,15 @@ export function ResetPassword() {
       }
       const result = await client.auth.updateUser({ password });
       if (result.error) {
-        setError(result.error.code === "weak_password" ? "Choose a stronger password with at least 8 characters."
-          : result.error.code === "same_password" ? "Choose a password different from the old one."
-          : "We couldn’t save your password. Try again or request a new link.");
+        setError(result.error.code === "current_password_required" || result.error.code === "current_password_mismatch"
+          ? "This reset can’t save a new password. Contact First Arc support."
+          : result.error.message);
         return;
       }
       setPassword("");
       setNotice(await finishPasswordChange(client));
     } catch {
-      setError("We couldn’t save your password. Try again or request a new link.");
+      setError("We couldn’t save your password. Try again or request a new code.");
     } finally {
       setPending(false);
     }
@@ -108,12 +115,23 @@ export function ResetPassword() {
     {notice ? <>
       <p role="status">{notice}</p>
       <Link href="/today" className={primary}>Open Today</Link>
-    </> : !code || invalid ? <>
-      <p role="alert">This password reset link has expired, was already used, or was opened in a different browser.</p>
-      <Link href="/forgot-password" className={primary}>Request a new link</Link>
+    </> : invalid ? <>
+      <p role="alert">This reset code is invalid, has expired, or has already been used.</p>
+      <Link href="/forgot-password" className={primary}>Request a new code</Link>
     </> : <form onSubmit={submit} className="space-y-4">
+      {!claimed && <>
+        <label className="block space-y-2">Email address
+          <input type="email" autoComplete="email" required className={field} value={email}
+            onChange={(event) => setEmail(event.target.value)} disabled={pending} />
+        </label>
+        <label className="block space-y-2">8-digit reset code
+          <input type="text" inputMode="numeric" autoComplete="one-time-code" required className={field}
+            maxLength={8} pattern="[0-9]{8}" value={code} onChange={(event) => setCode(event.target.value)} disabled={pending} />
+        </label>
+        <p className="text-sm text-muted">Codes expire after 10 minutes. <Link href="/forgot-password" className="underline">Request a new code</Link>.</p>
+      </>}
       <PasswordField label="New password" value={password} onChange={setPassword} isNew disabled={pending} />
-      <button className={primary} disabled={!client || pending}>{pending ? "Saving…" : "Save password"}</button>
+      <button className={primary} disabled={!client || pending || !meetsPasswordRules(password) || (!claimed && (!email.trim() || !/^[0-9]{8}$/.test(code)))}>{pending ? "Saving…" : "Save password"}</button>
       {error && <p role="alert">{error}</p>}
     </form>}
   </section>;

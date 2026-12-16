@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { passwordRules } from "./password-rules";
 import { button, field } from "../activities/activity-form";
 
 export default function PasswordField({ label = "Password", value, onChange, isNew = false, disabled = false }: {
@@ -17,13 +18,21 @@ export default function PasswordField({ label = "Password", value, onChange, isN
     <div className="flex gap-2">
       <input id={id} className={field} required disabled={disabled} value={value}
         type={visible ? "text" : "password"} autoComplete={isNew ? "new-password" : "current-password"}
-        minLength={isNew ? 8 : undefined} aria-describedby={isNew ? id + "-rules" : undefined}
+        aria-describedby={isNew ? id + "-rules" : undefined}
         onChange={(event) => onChange(event.target.value)} />
       <button type="button" className={button} onClick={() => setVisible((value) => !value)}
         aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} aria-controls={id}>
         {visible ? "Hide" : "Show"}
       </button>
     </div>
-    {isNew && <p id={id + "-rules"} className="text-sm text-muted">Use at least 8 characters.</p>}
+    {isNew && <ul id={id + "-rules"} aria-label="Password rules" className="space-y-1 text-sm">
+      {passwordRules.map(({ label, meets }) => {
+        const met = meets(value);
+        return <li key={label}>
+          <span aria-hidden="true">{met ? "✓" : "○"}</span>{" "}
+          <span className="sr-only">{met ? "Met: " : "Not met: "}</span>{label}
+        </li>;
+      })}
+    </ul>}
   </div>;
 }

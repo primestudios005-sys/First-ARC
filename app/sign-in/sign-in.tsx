@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { meetsPasswordRules } from "../auth/password-rules";
 import PasswordField from "../auth/password-field";
 import { authEmailReturn } from "../auth/password-session";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -120,7 +121,7 @@ export default function SignIn() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!client || pending) return;
+    if (!client || pending || (mode === "signup" && !meetsPasswordRules(password))) return;
     setDismissedReturnError(true);
     setPending("email");
     setError("");
@@ -132,8 +133,8 @@ export default function SignIn() {
           email: address, password,
           options: { emailRedirectTo: authEmailReturn("/auth/email") },
         });
-        if (error?.code === "weak_password") {
-          setError("Choose a stronger password with at least 8 characters.");
+        if (error?.code === "weak_password" || error?.code === "validation_failed") {
+          setError(error.message);
         } else if (error && error.code !== "user_already_exists" && error.code !== "email_exists") {
           setError(error.status === 429 ? "Please wait before requesting another email." : "We couldn’t start sign-up. Please try again.");
         } else {
@@ -224,7 +225,7 @@ export default function SignIn() {
         )}
         {mode !== "code" && <PasswordField value={password} onChange={setPassword}
           isNew={mode === "signup"} disabled={Boolean(pending)} />}
-        <button className={buttonClass} disabled={!client || Boolean(pending)}>
+        <button className={buttonClass} disabled={!client || Boolean(pending) || (mode === "signup" && !meetsPasswordRules(password))}>
           {mode !== "code" ? (pending === "email" ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in with password") : sentTo ? (pending === "email" ? "Verifying…" : "Verify code") : (pending === "email" ? "Sending…" : "Send code")}
         </button>
         {mode === "code" && sentTo && (

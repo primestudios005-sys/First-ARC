@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { field, button } from "../activities/activity-form";
+import { meetsPasswordRules } from "../auth/password-rules";
 import PasswordField from "../auth/password-field";
 import { authEmailReturn, finishPasswordChange } from "../auth/password-session";
 
@@ -54,7 +55,7 @@ export default function AccountDetails({ client, user }: { client: SupabaseClien
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !meetsPasswordRules(password)) return;
     setPending("password");
     setError("");
     setNotice("");
@@ -64,9 +65,7 @@ export default function AccountDetails({ client, user }: { client: SupabaseClien
         const code = result.error.code;
         setError(code === "current_password_mismatch" ? "The current password didn’t match."
           : code === "reauthentication_needed" ? "Sign in again before changing your password, or request a reset link."
-          : code === "weak_password" ? "Choose a stronger password with at least 8 characters."
-          : code === "same_password" ? "Choose a password different from the current one."
-          : "We couldn’t change your password. Try again or request a reset link.");
+          : result.error.message);
         return;
       }
       setCurrent("");
@@ -106,7 +105,7 @@ export default function AccountDetails({ client, user }: { client: SupabaseClien
         <form className="space-y-3" onSubmit={changePassword}>
           <PasswordField label="Current password" value={current} onChange={setCurrent} disabled={Boolean(pending)} />
           <PasswordField label="New password" value={password} onChange={setPassword} isNew disabled={Boolean(pending)} />
-          <button className={button} disabled={Boolean(pending)}>Save new password</button>
+          <button className={button} disabled={Boolean(pending) || !meetsPasswordRules(password)}>Save new password</button>
           <Link className="arc-quiet underline" href="/forgot-password">Forgot password?</Link>
         </form>
       </details>}

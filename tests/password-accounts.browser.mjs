@@ -15,6 +15,28 @@ function session() {
   return { user, expires_at, expires_in: 3600, access_token, refresh_token: "fixture", token_type: "bearer" };
 }
 
+async function checkPasswordRules(page, field, submit) {
+  const input = page.getByLabel(field, { exact: true });
+  const button = page.getByRole("button", { name: submit, exact: true });
+  for (const [value, missing] of [
+    ["Aa1!", "At least 8 characters"], ["AAAAAAA1!", "A lowercase letter"],
+    ["aaaaaaa1!", "An uppercase letter"], ["Aaaaaaaa!", "A number"], ["Aaaaaaaa1", "A symbol"],
+  ]) {
+    await input.fill(value);
+    await page.getByRole("list", { name: "Password rules" }).getByRole("listitem").filter({ hasText: "Not met:" }).filter({ hasText: missing }).waitFor({ state: "attached" });
+    assert.equal(await button.isEnabled(), false);
+  }
+  await input.fill("NewPass1!");
+  assert.equal(await button.isEnabled(), true);
+}
+
+async function enterRecovery(page, code) {
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("8-digit reset code").fill(code);
+  await page.getByLabel("New password", { exact: true }).fill("NewPass1!");
+  await page.getByRole("button", { name: "Save password" }).click();
+}
+
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : undefined);
 try {
   for (const width of [360, 390, 1280]) {
@@ -23,7 +45,8 @@ try {
       const page = await context.newPage();
       const events = [];
       let hasPassword = false;
-      await page.route("https://arc-fixture.test/**", async (route) => {
+      const acceptedCodes = new Set();
+      async function mockAuth(route) {
         const req = route.request();
         const url = new URL(req.url());
         const path = url.pathname.split("/").at(-1);
@@ -38,12 +61,16 @@ try {
         if (path === "signup" || path === "resend") return json(user);
         if (path === "recover") return req.postDataJSON().email === email ? json({}) : json({ message: "Absent" }, 400);
         if (path === "verify") {
-          if (req.postDataJSON().token_hash === "expired") return json({ error_code: "otp_expired", msg: "Expired" }, 403);
+          const { type, token, email: address } = req.postDataJSON();
+          if (type === "recovery") {
+            assert.equal(address, email);
+            if (token === "00000000" || acceptedCodes.has(token)) return json({ error_code: "otp_expired", msg: "Expired" }, 403);
+            acceptedCodes.add(token);
+          }
           return json(session());
         }
         if (path === "token") {
           const body = req.postDataJSON();
-          if (body.auth_code === "expired") return json({ error_code: "flow_state_expired", msg: "Expired" }, 400);
           if (body.password === "wrong-password") return json({ error_code: "invalid_credentials", msg: "Invalid login" }, 400);
           return json(session());
         }
@@ -57,7 +84,8 @@ try {
         if (path === "first_arc_has_password") return json(hasPassword);
         if (path === "delete_first_arc_account") return json(true);
         return json(path === "account_settings" || path === "first_arc_onboarding_status" ? null : []);
-      });
+      }
+      await context.route("https://arc-fixture.test/**", mockAuth);
       const goto = async (path) => {
         await page.goto(site + path);
         assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
@@ -70,8 +98,8 @@ try {
       await page.getByRole("button", { name: "Show password" }).click();
       assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("type"), "text");
       await goto("/forgot-password");
-      await page.getByRole("button", { name: "Send reset link" }).waitFor();
-      await goto("/reset-password?code=fixture");
+      await page.getByRole("button", { name: "Send reset code" }).waitFor();
+      await goto("/reset-password");
       await page.getByLabel("New password", { exact: true }).waitFor();
 
       if (width === 390 && theme === "light") {
@@ -79,7 +107,8 @@ try {
         await goto("/sign-in");
         await page.getByRole("button", { name: "Create an account" }).click();
         await page.getByLabel("Email address").fill(email);
-        await page.getByLabel("Password", { exact: true }).fill("fixture-password");
+        await checkPasswordRules(page, "Password", "Create account");
+        await page.getByLabel("Password", { exact: true }).fill("Fixture1!");
         await page.getByRole("button", { name: "Create account", exact: true }).click();
         await page.getByRole("heading", { name: "Check your email" }).waitFor();
         assert.ok(events.find((event) => event.path === "signup").query.get("redirect_to").startsWith(site + "/auth/email"));
@@ -107,27 +136,47 @@ try {
         for (const address of [email, "absent@example.invalid"]) {
           await goto("/forgot-password");
           await page.getByLabel("Email address").fill(address);
-          await page.getByRole("button", { name: "Send reset link" }).click();
-          await page.getByText("If that address has a First Arc account, we’ll send a link to set a password.", { exact: true }).waitFor();
+          await page.getByRole("button", { name: "Send reset code" }).click();
+          await page.getByText("If that address has a First Arc account, we’ll send an 8-digit code to set a password.", { exact: true }).waitFor();
         }
         assert.ok(events.filter((event) => event.path === "recover").every((event) =>
           event.query.get("redirect_to").startsWith(site + "/reset-password")));
         await goto("/forgot-password");
         await page.getByLabel("Email address").fill(email);
-        await page.getByRole("button", { name: "Send reset link" }).click();
+        await page.getByRole("button", { name: "Send reset code" }).click();
         await page.getByRole("status").waitFor();
-        await goto("/reset-password?code=expired");
-        await page.getByLabel("New password", { exact: true }).fill("a-new-password");
-        await page.getByRole("button", { name: "Save password" }).click();
-        await page.getByRole("link", { name: "Request a new link" }).waitFor();
+        await goto("/reset-password");
+        await enterRecovery(page, "00000000");
+        await page.getByRole("alert").filter({ hasText: /has expired/ }).waitFor();
 
         await goto("/forgot-password");
         await page.getByLabel("Email address").fill(email);
-        await page.getByRole("button", { name: "Send reset link" }).click();
+        await page.getByRole("button", { name: "Send reset code" }).click();
         await page.getByRole("status").waitFor();
-        await goto("/reset-password?code=fixture");
-        await page.getByLabel("New password", { exact: true }).fill("a-new-password");
-        await page.getByRole("button", { name: "Save password" }).click();
+        const before = events.filter(({ path }) => path === "verify").length;
+        const otherBrowser = await browser.newContext();
+        try {
+          await otherBrowser.route("https://arc-fixture.test/**", mockAuth);
+          const scanner = await otherBrowser.newPage();
+          await scanner.goto(site + "/reset-password");
+          await scanner.getByLabel("8-digit reset code").waitFor();
+          assert.equal(events.filter(({ path }) => path === "verify").length, before);
+          await scanner.close();
+          const otherPage = await otherBrowser.newPage();
+          await otherPage.goto(site + "/reset-password");
+          await otherPage.getByLabel("Email address").fill(email);
+          await otherPage.getByLabel("8-digit reset code").fill("12345678");
+          await checkPasswordRules(otherPage, "New password", "Save password");
+          await enterRecovery(otherPage, "12345678");
+          await otherPage.getByText(/Password saved/).waitFor();
+        } finally {
+          await otherBrowser.close();
+        }
+        await goto("/reset-password");
+        await enterRecovery(page, "12345678");
+        await page.getByRole("alert").filter({ hasText: /already been used/ }).waitFor();
+        await goto("/reset-password");
+        await enterRecovery(page, "87654321");
         await page.getByText(/Password saved/).waitFor();
         assert.ok(events.some(({ path, query }) => path === "logout" && query.get("scope") === "others"));
         await goto("/settings");
@@ -147,11 +196,12 @@ try {
 
         await goto("/settings");
         await page.locator("summary", { hasText: "Change password" }).click();
-        await page.getByLabel("Current password", { exact: true }).fill("a-new-password");
-        await page.getByLabel("New password", { exact: true }).fill("different-password");
+        await page.getByLabel("Current password", { exact: true }).fill("NewPass1!");
+        await checkPasswordRules(page, "New password", "Save new password");
+        await page.getByLabel("New password", { exact: true }).fill("Different2!");
         await page.getByRole("button", { name: "Save new password" }).click();
         await page.getByText(/Password saved/).waitFor();
-        assert.ok(events.some(({ path, body }) => path === "user" && body?.current_password === "a-new-password"));
+        assert.ok(events.some(({ path, body }) => path === "user" && body?.current_password === "NewPass1!"));
         await page.locator("summary", { hasText: "Delete my account" }).click();
         await page.getByLabel("Type DELETE to confirm").fill("DELETE");
         await page.getByRole("button", { name: "Permanently delete account" }).click();

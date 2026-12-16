@@ -218,7 +218,7 @@ Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feedback.sql` on 
 
 Apply `supabase/migrations/20261216120000_password_status.sql` after the earlier migrations. It lets the signed-in user check whether their account has a password. It returns a boolean.
 
-In Supabase **Authentication → Sign In / Providers**, keep Email and Google enabled, allow new users to sign up, and turn **Confirm email** on. Set **Minimum password length** to **8**. Enable **Secure password change** and **Require current password** if that separate setting is available. For confirmation at the new address only, turn **Secure email change** off. Supabase still requires confirmation at the new address. Keep the email send interval at 60 seconds or longer.
+In Supabase **Authentication → Sign In / Providers**, keep Email and Google enabled, allow new users to sign up, and turn **Confirm email** on. Set **Minimum password length** to **8** and require lowercase, uppercase, digits, and symbols. Keep **Secure password change** on. If **Require current password** is a separate setting, leave it off for typed-code recovery. Supabase can grant an OTP session that lacks the recovery exemption from the current-password check. Set **Email OTP length** to **8** and **Email OTP expiration** to **600 seconds**. For confirmation at the new address only, turn **Secure email change** off. Supabase still requires confirmation at the new address. Keep the email send interval at 60 seconds or longer.
 
 In **Authentication → URL Configuration**, keep Site URL `https://first-arc.vercel.app/` and allow `/auth/email`, `/reset-password`, and the existing `/auth/callback` on production and the preview domain. The existing entries `https://first-arc.vercel.app/**` and `https://first-arc-git-*-primestudios005-sys.vercel.app/**` already cover those paths. For local testing, allow `http://localhost:3000/**` if needed.
 
@@ -236,7 +236,8 @@ In **Authentication → Emails → Templates**, use these bodies. Keep **Magic l
 
 ```html
 <h2>Set your First Arc password</h2>
-<p><a href="{{ .ConfirmationURL }}">Set a password</a></p>
+<p>Your First Arc password reset code is <strong>{{ .Token }}</strong>.</p>
+<p>Enter this 8-digit code at <a href="{{ .RedirectTo }}">First Arc’s password reset page</a> within 10 minutes. You can open the page on any browser or device.</p>
 <p>If you did not ask to set or reset your password, you can ignore this email.</p>
 ```
 
@@ -248,4 +249,4 @@ In **Authentication → Emails → Templates**, use these bodies. Keep **Magic l
 <p>If you did not request this change, you can ignore this email.</p>
 ```
 
-Test with a disposable account. Confirm a new password account, and use the same verified address with Google and an email code to check that it opens the same data. Open the reset link in the same browser that requested it. Try a wrong password, resend cooldown, an expired or used link, a password reset for a passwordless account, email confirmation, other-session sign-out, and deletion. Automated browser tests mock Supabase and send no email.
+Test with a disposable account. Confirm a new password account, and use the same verified address with Google and an email code to check that it opens the same data. Request a reset on one device and enter the code on another. Opening the page alone does not verify or consume a code. Try a wrong password, resend cooldown, an expired or used code, a password reset for a passwordless account, email confirmation, other-session sign-out, and deletion. Automated browser tests mock Supabase and send no email.
