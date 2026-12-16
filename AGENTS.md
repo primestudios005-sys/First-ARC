@@ -20,8 +20,9 @@ First Arc helps people bring their own growth plan, see what to do today, record
 
 ## Password accounts
 
-- PR #21 uses a shared password checklist and a typed 8-digit recovery code. Recovery codes expire after 600 seconds in Supabase and are verified only when a new password is submitted.
-- Use the README’s Supabase settings and email templates for preview testing. Verify recovery against hosted Auth before merging.
+- Password accounts shipped in PR #21. The migration is `20261216120000_password_status.sql`.
+- The project owner applied the Supabase Auth settings and email templates documented in the README.
+- The app uses a shared password checklist and a typed 8-digit recovery code. Supabase recovery codes expire after 600 seconds and are verified when a new password is submitted.
 
 ## Release plan
 
