@@ -16,7 +16,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 try {
   for (const width of [360, 390, 1280]) {
     for (const theme of ["light", "dark"]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+      const page = await context.newPage();
       const plannerRequests = [];
       const authRequests = [];
       await page.route(`${fixture}/**`, async (route) => {
@@ -112,7 +113,7 @@ try {
         assert.equal(authRequests[0][1].email, user.email);
         const [endpoint, { email, token, type }] = authRequests[1];
         assert.deepEqual([endpoint, email, token, type], ["verify", user.email, "123456", "email"]);
-        const publicPage = await page.context().newPage();
+        const publicPage = await context.newPage();
         const publicPlannerRequests = [];
         await publicPage.route(fixture + "/rest/v1/**", (route) => {
           publicPlannerRequests.push(new URL(route.request().url()).pathname);
@@ -129,7 +130,7 @@ try {
         await page.waitForURL("**/sign-in");
         assert.deepEqual(authRequests.at(-1), ["logout", "local"]);
       }
-      await page.close();
+      await context.close();
       console.log(`Public home passed at ${width}px in ${theme} mode.`);
     }
   }
