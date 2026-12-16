@@ -7,7 +7,7 @@ import { HomeAction } from "./home-action";
 import { ThemeToggle } from "./theme";
 
 const title = "First Arc | Your goals, kept in sight.";
-const description = "First Arc turns your goals into daily activities and keeps you accountable, on your own or with a partner.";
+const description = "First Arc turns your goals into daily activities and keeps you accountable, on your own or with a friend.";
 const socialImage = { url: "/brand/first-arc.png", width: 2100, height: 960, alt: "First Arc logo" };
 const host = process.env.VERCEL_ENV === "preview"
   ? process.env.VERCEL_URL
@@ -38,11 +38,11 @@ const features = [
   ["Daily check-ins", "Record what you did, with an optional note."],
   ["Weekly review", "Reflect on what went well, what got in the way, and what to change."],
   ["Streaks and progress arcs", "See your check-in streak and milestone progress for each goal."],
-  ["Accountability partners", "Share a progress summary with a friend and send preset cheers."],
+  ["Friends", "Share a progress summary with a friend and send preset cheers."],
 ] as const;
 
 const questions = [
-  ["Who can see my goals?", "Only you. People you connect with through Partners can see your display name, current streak, this week’s check-in counts, and the date of your last check-in. They never see your goals, activities, notes, reviews, settings, or email address."],
+  ["Who can see my goals?", "Only you. People you connect with through Friends can see your display name, current streak, this week’s check-in counts, and the date of your last check-in. They never see your goals, activities, notes, reviews, settings, or email address."],
   ["How can I sign in?", "With Google, an email code, or an email and password."],
   ["What if I miss a day?", "Your check-ins stay. When an activity is overdue or you’ve missed a recent habit day, you can choose a new date, keep fewer habit days, lower a weekly target, or set an activity aside."],
   ["Can I take my data with me?", <>

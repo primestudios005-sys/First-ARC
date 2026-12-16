@@ -83,7 +83,7 @@ try {
         return element.matches(":focus-visible") && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
       }));
       await page.keyboard.press("Enter");
-      await questions.getByText(/^Only you[.]/).waitFor();
+      await questions.getByText(/^Only you[.] People you connect with through Friends/).waitFor();
       await page.keyboard.press("Space");
       await questions.getByText(/^Only you[.]/).waitFor({ state: "hidden" });
       await summaries.nth(3).press("Enter");
@@ -94,7 +94,7 @@ try {
       assert.deepEqual(plannerRequests, []);
       assert.deepEqual(authRequests, []);
       if (theme === "light" && width === 390) {
-        for (const path of ["/today", "/goals", "/activities", "/week", "/partners", "/settings", "/reminders", "/welcome"]) {
+        for (const path of ["/today", "/goals", "/activities", "/week", "/friends", "/settings", "/reminders", "/welcome"]) {
           await page.goto(site + path);
           await page.waitForURL("**/sign-in");
           await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();

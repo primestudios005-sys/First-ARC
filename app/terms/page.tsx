@@ -3,7 +3,7 @@ import { LegalPage } from "../legal-page";
 
 export const metadata: Metadata = {
   title: "Terms of Service | First Arc",
-  description: "Read the terms for using First Arc, managing your account, and connecting with accountability partners.",
+  description: "Read the terms for using First Arc, managing your account, and connecting with friends.",
 };
 
 export default function TermsPage() {
@@ -26,8 +26,8 @@ export default function TermsPage() {
       <p>You own the content you add. You give First Arc limited permission to store, process, and display it as needed to run the service and provide the features you choose to use.</p>
     </section>
     <section>
-      <h2>Accountability partners</h2>
-      <p>Connecting with a partner lets both people see a limited progress summary and exchange preset cheers. Share invite codes only with people you want to connect with. You can remove a connection at any time, which stops access to both progress summaries.</p>
+      <h2>Friends</h2>
+      <p>Connecting with a friend lets both people see a limited progress summary and exchange preset cheers. Share invite codes only with people you want to connect with. You can remove a connection at any time, which stops access to both progress summaries.</p>
     </section>
     <section>
       <h2>Service availability and liability</h2>

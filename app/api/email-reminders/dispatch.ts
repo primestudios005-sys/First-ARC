@@ -30,7 +30,7 @@ export async function sendReminder(
   request: typeof fetch = fetch,
 ) {
   const today = new URL("/today", config.appUrl);
-  const preferences = new URL("/reminders", config.appUrl);
+  const preferences = new URL("/settings#email-reminders", config.appUrl);
   const response = await request("https://api.resend.com/emails", {
     method: "POST",
     headers: {

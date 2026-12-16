@@ -10,7 +10,8 @@ import WeeklyReview from "./weekly-review";
 import { addDays, mondayOf, summarizeWeek, type Totals } from "../planning";
 
 const dateRange = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", dateStyle: "medium" });
-const dayLabel = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+const dayLabel = new Intl.DateTimeFormat(undefined, { timeZone: "UTC", weekday: "short" });
+const marks = { done: ["✓", "Done"], partly_done: ["◐", "Partly done"], skipped: ["×", "Skipped"], planned: ["○", "Planned, no check-in"] } as const;
 const midnight = (date: string) => new Date(date + "T00:00:00Z");
 const outcomeColors: Record<string, string> = { done: "text-done", partly_done: "text-partly", skipped: "text-skipped" };
 
@@ -68,6 +69,10 @@ export default function Week() {
 
   const current = result && result.owner === owner && result.monday === monday ? result : undefined;
   const summary = current?.data && monday && today ? summarizeWeek({ monday, today, ...current.data }) : null;
+  const totals = summary?.goals.reduce<Totals>((sum, goal) => {
+    for (const [key] of labels) sum[key] += goal.totals[key];
+    return sum;
+  }, { planned: 0, done: 0, partly_done: 0, skipped: 0, notCheckedIn: 0 });
   const historical = monday !== currentMonday;
 
   return (
@@ -122,16 +127,34 @@ export default function Week() {
           ) : (
             <div className="space-y-7">
               {summary.goals.length === 0 && <p className={panel}>No planned activities or check-ins for this week.</p>}
+              {totals && <section className={panel} aria-labelledby="week-totals">
+                <h2 id="week-totals" className="text-xl font-semibold">Weekly totals</h2>
+                <Counts totals={totals} />
+              </section>}
               <section aria-labelledby="week-days">
                 <h2 id="week-days" className="mb-3 text-xl font-semibold">By day</h2>
-                <ol className="space-y-2">
-                  {summary.days.map(({ date, totals }) => (
-                    <li className={panel} key={date}>
-                      <h3 className="font-semibold"><time dateTime={date}>{dayLabel.format(midnight(date))}</time></h3>
-                      <Counts totals={totals} />
-                    </li>
-                  ))}
-                </ol>
+                {summary.goals.some(({ rows }) => rows.length) ? <>
+                  <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                    {Object.values(marks).map(([mark, label]) => <li key={label}>{mark} {label}</li>)}
+                  </ul>
+                  <table className="w-full table-fixed border-collapse text-sm">
+                    <thead><tr className="border-b border-line">
+                      <th scope="col" className="w-1/3 py-2 text-left">Activity</th>
+                      {summary.days.map(({ date }) => <th scope="col" key={date} className="text-center">
+                        <time dateTime={date}>{dayLabel.format(midnight(date))}</time>
+                      </th>)}
+                    </tr></thead>
+                    {summary.goals.filter(({ rows }) => rows.length).map(({ goalId, title, rows }) => <tbody key={goalId ?? "none"}>
+                      <tr className="border-b border-line bg-panel"><th scope="rowgroup" colSpan={8} className="break-words px-2 py-2 text-left">{title}</th></tr>
+                      {rows.map(({ id, title, cells }) => <tr key={id} className="border-b border-line">
+                        <th scope="row" className="py-2 pr-1 text-left font-medium [overflow-wrap:anywhere]">{title}</th>
+                        {cells.map((cell, index) => <td key={summary.days[index].date} className="text-center">
+                          {cell && <><span aria-hidden="true">{marks[cell][0]}</span><span className="sr-only">{marks[cell][1]}</span></>}
+                        </td>)}
+                      </tr>)}
+                    </tbody>)}
+                  </table>
+                </> : <p className="text-sm text-muted">No fixed-day plans or check-ins this week.</p>}
               </section>
               {summary.goals.length > 0 && (
                 <section aria-labelledby="week-goals">

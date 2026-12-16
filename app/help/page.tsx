@@ -47,21 +47,22 @@ export default function HelpPage() {
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Week</h2>
           <p>See planned activities and separate counts for Done, Partly done, Skipped, and Not checked in. Compare Monday to Sunday by day, or look at each goal and activities with no goal.</p>
-          <p>Flexible habits have weekly targets instead of fixed days. Use Previous week to look back and This week to return. Earlier planned totals are estimates based on your current schedules, while check-ins keep their recorded dates and outcomes.</p>
+          <p>By day shows activities grouped by goal, with marks for check-ins or planned days. Flexible habits have weekly targets instead of fixed days. Use Previous week to look back and This week to return. Earlier planned totals are estimates based on your current schedules, while check-ins keep their recorded dates and outcomes.</p>
           <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
-        <section id="partners" className="space-y-2 rounded-sm border border-line bg-panel p-5">
-          <h2 className="text-xl font-semibold">Partners</h2>
-          <p>Create an invite code and share it with a friend, or enter a code they gave you. Each code works once and expires after seven days. You can cancel your own code or have up to five partners.</p>
-          <p>Partners see your display name, current streak, four check-in counts for the week, and the date of your last check-in. Goals, activities, notes, reviews, settings, and email addresses stay private. Remove a partner to stop sharing progress on both sides.</p>
-          <p>Choose a preset cheer and tap Send cheer. You can send three cheers to each partner per day. The limit resets at midnight UTC. Received cheers appear newest first in Partners.</p>
-          <Link href="/partners" className="inline-flex min-h-11 items-center underline">Open partners</Link>
+        <section id="friends" className="space-y-2 rounded-sm border border-line bg-panel p-5">
+          <span id="partners" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Friends</h2>
+          <p>Create an invite code and share it with a friend, or enter a code they gave you. Each code works once and expires after seven days. You can cancel your own code or have up to five friends.</p>
+          <p>Friends see your display name, current streak, four check-in counts for the week, and the date of your last check-in. Goals, activities, notes, reviews, settings, and email addresses stay private. Remove a friend to stop sharing progress on both sides.</p>
+          <p>Choose a preset cheer and tap Send cheer. You can send three cheers to each friend per day. The limit resets at midnight UTC. Received cheers appear newest first in Friends.</p>
+          <Link href="/friends" className="inline-flex min-h-11 items-center underline">Open Friends</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Email reminders</h2>
-          <p>Turn on a daily email to your sign-in address and choose a local time. A fixed account time zone also applies to reminders. Otherwise, reminders use the time zone saved in their own preferences. To stop reminders, clear the checkbox and save.</p>
-          <Link href="/reminders" className="inline-flex min-h-11 items-center underline">Open email reminders</Link>
+          <p>In Settings, open Email reminders. Turn on a daily email to your sign-in address and choose a local time. A fixed account time zone also applies to reminders. Otherwise, reminders use the time zone saved in their own preferences. To stop reminders, clear the checkbox and save.</p>
+          <Link href="/settings#email-reminders" className="inline-flex min-h-11 items-center underline">Open Email reminders in Settings</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Settings</h2>

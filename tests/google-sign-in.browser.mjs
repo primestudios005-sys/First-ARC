@@ -171,9 +171,9 @@ try {
         await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();
         assert.equal(exchanges, 3);
 
-        await page.goto(site + "/partners");
+        await page.goto(site + "/friends");
         await page.getByText("No cheers yet.").waitFor();
-        await page.goto(site + "/reminders");
+        await page.goto(site + "/settings#email-reminders");
         await page.getByLabel("Send me a daily email reminder").check();
         await page.getByRole("button", { name: "Save preferences" }).click();
         await page.getByText("Email reminders are on.", { exact: true }).waitFor();
