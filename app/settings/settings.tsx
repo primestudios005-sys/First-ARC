@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import AccountDetails from "./account-details";
 import { LegalLinks } from "../legal-links";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -152,6 +153,7 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
             {pending === "sign-out" ? "Signing out…" : "Sign out"}
           </button>
         </div>
+        <AccountDetails client={client} user={user} />
         {signOutError && <p role="alert" className="border-l-2 border-accent pl-3">{signOutError}</p>}
       </section>
       {profileError ? (
@@ -205,7 +207,7 @@ export default function Settings() {
       <h1 className="mb-4 text-3xl font-semibold">Settings</h1>
       <details className={`mb-5 ${panel} py-2`}>
         <summary className="min-h-11 arc-help py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-muted">Update your name or time zone, manage reminders, download a copy of your data before deleting your account, or send feedback about First Arc.</p>
+        <p className="pb-2 text-muted">Change your email or password, check your sign-in methods, update your name or time zone, manage reminders, download a copy of your data before deleting your account, or send feedback about First Arc.</p>
       </details>
       <div className="mb-4"><ThemeSettings /></div>
       <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>

@@ -32,7 +32,7 @@ export default function PrivacyPage() {
     </section>
     <section>
       <h2>Signing in</h2>
-      <p>You can sign in with Google or with a one-time code sent to your email address.</p>
+      <p>You can sign in with your email and password, Google, or a one-time code sent to your email address. Your browser sends passwords directly to Supabase Auth, which stores a password hash. First Arc’s servers do not receive or store the password itself.</p>
       <h3 className="mb-2 mt-4 font-semibold">Google sign-in</h3>
       <p>When you choose Continue with Google, Google shares your email address and name with Supabase Auth and may also provide your profile picture. First Arc uses the Google sign-in information to sign you in and create or identify your account. Supabase Auth may keep the link to your Google profile picture in its sign-in records, although First Arc does not display the picture or copy it into your planner. We do not receive your Google password or access your Gmail, Drive, or other Google account data.</p>
     </section>

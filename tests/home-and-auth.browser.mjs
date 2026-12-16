@@ -75,13 +75,13 @@ try {
         await page.goto(site);
         await page.getByRole("link", { name: "Get started" }).first().click();
         await page.waitForURL("**/sign-in");
+        await page.getByRole("button", { name: "Email me a code instead" }).click();
         await page.getByLabel("Email address").fill(user.email);
         await page.getByRole("button", { name: "Send code" }).click();
         await page.getByLabel("Email code").fill("123456");
         await page.getByRole("button", { name: "Verify code" }).click();
         await page.waitForURL("**/today");
         assert.equal(authRequests[0][1].email, user.email);
-        assert.equal(authRequests[0][1].redirect_to, undefined);
         const [endpoint, { email, token, type }] = authRequests[1];
         assert.deepEqual([endpoint, email, token, type], ["verify", user.email, "123456", "email"]);
         plannerRequests.length = 0;

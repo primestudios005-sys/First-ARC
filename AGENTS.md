@@ -18,6 +18,11 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - [x] Interface refresh part 1 is live. It covers the design system, light and dark themes, logo, and navigation.
 - [x] Interface refresh part 2 is live. The public home page is at `/`, email-code sign-in is at `/sign-in`, and Today remains the signed-in dashboard. It shipped in PR #17.
 
+## Password accounts
+
+- PR #21 uses a shared password checklist and a typed 8-digit recovery code. Recovery codes expire after 600 seconds in Supabase and are verified only when a new password is submitted.
+- Use the README’s Supabase settings and email templates for preview testing. Verify recovery against hosted Auth before merging.
+
 ## Release plan
 
 The planned First Arc release is complete.
