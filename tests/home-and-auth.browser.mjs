@@ -59,10 +59,38 @@ try {
       assert.equal(await page.evaluate(() => document.activeElement.id), "main-content");
       if (width < 768) await page.locator("summary", { hasText: "Menu" }).click();
       const menu = page.getByRole("navigation", { name: "Home" });
-      for (const name of ["How it works", "Features", "Quotes"]) await menu.getByRole("link", { name }).waitFor();
-      await menu.getByRole("link", { name: "Quotes" }).click();
-      await page.waitForURL("**/#quotes");
-      await page.getByText("Missing a day is information, not failure.", { exact: true }).waitFor();
+      for (const name of ["How it works", "Features", "Questions"]) await menu.getByRole("link", { name }).waitFor();
+      await menu.getByRole("link", { name: "Questions" }).click();
+      await page.waitForURL("**/#questions");
+      const questions = page.getByRole("region", { name: "Questions" });
+      const summaries = questions.locator("summary");
+      assert.deepEqual(await summaries.allTextContents(), [
+        "Who can see my goals?",
+        "How can I sign in?",
+        "What if I miss a day?",
+        "Can I take my data with me?",
+        "Will it send me a lot of email?",
+      ]);
+      assert.equal(await questions.locator("details[open]").count(), 0);
+      for (const summary of await summaries.all()) {
+        assert.ok(await summary.evaluate((element) => element.getBoundingClientRect().height >= 44));
+      }
+      const firstQuestion = summaries.first();
+      await page.keyboard.press("Tab");
+      await firstQuestion.focus();
+      assert.ok(await firstQuestion.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return element.matches(":focus-visible") && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+      }));
+      await page.keyboard.press("Enter");
+      await questions.getByText(/^Only you[.] People you connect with through Friends/).waitFor();
+      await page.keyboard.press("Space");
+      await questions.getByText(/^Only you[.]/).waitFor({ state: "hidden" });
+      await summaries.nth(3).press("Enter");
+      const privacy = questions.getByRole("link", { name: "Read the Privacy Policy" });
+      await privacy.waitFor();
+      assert.equal(await privacy.getAttribute("href"), "/privacy");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(plannerRequests, []);
       assert.deepEqual(authRequests, []);
       if (theme === "light" && width === 390) {

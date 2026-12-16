@@ -26,8 +26,9 @@ First Arc helps people bring their own growth plan, see what to do today, record
 
 ## Product follow-up
 
-- PR A updates Friends, the Week activity matrix, and the location of email reminder controls. Keep the existing database names and partner privacy rules.
-- The Today dashboard and other tab layouts each require separate approval.
+- PR A updates Friends, the Week activity matrix, and the location of email reminder controls. It builds on the public home page Questions section shipped in PR #23. Keep the existing database names and partner privacy rules.
+- PR B adds a separate Dashboard tab. Today stays the sign-in and phone app landing page.
+- PR C updates the remaining tab layouts. PR D checks for old wording and links. Each PR requires approval of the previous one before work starts.
 
 ## Release plan
 
