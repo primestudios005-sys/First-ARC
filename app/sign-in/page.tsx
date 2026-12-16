@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { LegalLinks } from "../legal-links";
 import { BrandLogo } from "../brand-logo";
@@ -16,7 +17,9 @@ export default function SignInPage() {
           <Link href="/" aria-label="First Arc home" className="mb-7 inline-flex min-h-11 items-center rounded-sm">
             <BrandLogo className="w-40" priority />
           </Link>
-          <SignIn />
+          <Suspense fallback={<p role="status">Loading sign-in…</p>}>
+            <SignIn />
+          </Suspense>
         </section>
         <footer className="mt-3 text-sm">
           <nav aria-label="Sign-in footer" className="flex flex-wrap justify-center gap-1">

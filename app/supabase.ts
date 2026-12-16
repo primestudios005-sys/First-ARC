@@ -10,7 +10,7 @@ function getClient() {
   if (!url || !key) return null;
 
   try {
-    client = createClient(url, key);
+    client = createClient(url, key, { auth: { flowType: "pkce", detectSessionInUrl: false } });
     return client;
   } catch {
     return null;

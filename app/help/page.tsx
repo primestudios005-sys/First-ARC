@@ -19,7 +19,7 @@ export default function HelpPage() {
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Sign in</h2>
-          <p>Enter your email address and use the one-time code in your inbox. If the code expires, request a new one.</p>
+          <p>Choose Continue with Google or enter your email address and use the one-time code in your inbox. If the code expires, request a new one. Use the same verified email with either method to open the same First Arc account.</p>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Today</h2>

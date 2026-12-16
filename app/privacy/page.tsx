@@ -27,9 +27,9 @@ export default function PrivacyPage() {
     </section>
     <section>
       <h2>Signing in</h2>
-      <p>First Arc currently signs you in with a one-time code sent to your email address.</p>
+      <p>You can sign in with Google or with a one-time code sent to your email address.</p>
       <h3 className="mb-2 mt-4 font-semibold">Google sign-in</h3>
-      <p>Google sign-in is planned. We’ll update this section to explain what information Google provides and how First Arc uses it when that feature is added.</p>
+      <p>When you choose Continue with Google, Google shares your email address and name with Supabase Auth and may also provide your profile picture. First Arc uses the Google sign-in information to sign you in and create or identify your account. Supabase Auth may keep the link to your Google profile picture in its sign-in records, although First Arc does not display the picture or copy it into your planner. We do not receive your Google password or access your Gmail, Drive, or other Google account data.</p>
     </section>
     <section>
       <h2>Service providers</h2>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <li>Supabase stores app data and handles authentication. It sends sign-in codes through Gmail’s email delivery service.</li>
         <li>Vercel hosts First Arc.</li>
         <li>Resend delivers optional daily reminder emails.</li>
-        <li>Google will be a sign-in provider once Google sign-in is added.</li>
+        <li>Google provides the optional Google sign-in service.</li>
       </ul>
     </section>
     <section>
