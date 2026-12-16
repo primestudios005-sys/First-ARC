@@ -48,6 +48,7 @@ try {
           return json(session());
         }
         if (path === "user" && req.method() === "PUT") {
+          if (req.postDataJSON().email === "occupied@example.invalid") return json({ error_code: "email_exists", msg: "Already registered" }, 422);
           if (req.postDataJSON().password) hasPassword = true;
           return json(user);
         }
@@ -136,6 +137,10 @@ try {
         await page.getByText(/Your current address stays active until/).waitFor();
         assert.ok(events.some(({ path, query, body }) => path === "user" && body?.email === "changed@example.invalid"
           && query.get("redirect_to").startsWith(site + "/auth/email")));
+        await page.getByLabel("New email address").fill("occupied@example.invalid");
+        await page.getByRole("button", { name: "Request email change" }).click();
+        await page.getByText(/Your current address stays active until/).waitFor();
+        assert.equal(await page.getByText(/Already registered/).count(), 0);
         await goto("/auth/email#token_hash=fixture&type=email_change");
         await page.getByRole("button", { name: "Confirm email" }).click();
         await page.getByText("Email confirmed.", { exact: true }).waitFor();
@@ -153,6 +158,16 @@ try {
         await page.waitForURL("**/sign-in");
         assert.ok(events.some(({ path, body }) => path === "delete_first_arc_account" && body.p_expected_user === id));
       }
+      await goto("/auth/email#token_hash=fixture&type=signup");
+      await page.getByRole("button", { name: "Confirm email" }).waitFor();
+      await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session());
+      hasPassword = true;
+      await goto("/settings");
+      await page.locator("summary", { hasText: "Change email" }).click();
+      await page.locator("summary", { hasText: "Change password" }).click();
+      await page.getByLabel("New email address").waitFor();
+      await page.getByLabel("Current password", { exact: true }).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await context.close();
       console.log(`Password and recovery screens checked at ${width}px in ${theme} mode.`);
     }

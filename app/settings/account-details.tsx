@@ -39,7 +39,7 @@ export default function AccountDetails({ client, user }: { client: SupabaseClien
         emailRedirectTo: authEmailReturn("/auth/email"),
       });
       if (error?.status === 429) setError("Please wait before requesting another confirmation email.");
-      else if (error && !["email_exists", "user_already_exists"].includes(error.code ?? "")) {
+      else if (error && (!error.status || error.status >= 500)) {
         setError("We couldn’t request an email change. Check the address and try again.");
       } else {
         setEmail("");
