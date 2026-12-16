@@ -74,6 +74,7 @@ try {
       await page.getByLabel("New password", { exact: true }).waitFor();
 
       if (width === 390 && theme === "light") {
+        await page.clock.install();
         await goto("/sign-in");
         await page.getByRole("button", { name: "Create an account" }).click();
         await page.getByLabel("Email address").fill(email);
@@ -83,6 +84,11 @@ try {
         assert.ok(events.find((event) => event.path === "signup").query.get("redirect_to").startsWith(site + "/auth/email"));
         assert.equal(await page.getByRole("button", { name: "Resend available shortly" }).isEnabled(), false);
         assert.ok(!events.some((event) => event.path === "resend"));
+        await page.clock.fastForward(60_001);
+        await page.getByRole("button", { name: "Resend confirmation email" }).click();
+        await page.getByText(/check your email for a new link/).waitFor();
+        assert.equal(events.filter((event) => event.path === "resend").length, 1);
+        assert.equal(await page.getByRole("button", { name: "Resend available shortly" }).isEnabled(), false);
         await goto("/auth/email#token_hash=fixture&type=signup");
         await page.getByRole("button", { name: "Confirm email" }).click();
         await page.getByRole("link", { name: "Continue to First Arc" }).click();

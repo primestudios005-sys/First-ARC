@@ -71,8 +71,12 @@ export function ResetPassword() {
     setError("");
     try {
       if (!verified.current) {
-        const response = await client.auth.exchangeCodeForSession(code);
-        if (response.error || !response.data.session || response.data.redirectType !== "recovery") {
+        let recoverySession = false;
+        const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
+          if (event === "PASSWORD_RECOVERY") recoverySession = true;
+        });
+        const response = await client.auth.exchangeCodeForSession(code).finally(() => subscription.unsubscribe());
+        if (response.error || !response.data.session || !recoverySession) {
           setInvalid(true);
           return;
         }
@@ -121,7 +125,7 @@ export function ConfirmEmail() {
   const hash = params.get("token_hash");
   const type = params.get("type");
   const valid = Boolean(hash && (type === "signup" || type === "email_change"));
-  const [state, setState] = useState<"idle" | "pending" | "success" | "error">("idle");
+  const [state, setState] = useState<"idle" | "pending" | "success" | "partial" | "error">("idle");
   const [destination, setDestination] = useState("/sign-in");
 
   async function confirm() {
@@ -134,7 +138,7 @@ export function ConfirmEmail() {
         return;
       }
       if (data.session) setDestination(type === "signup" ? "/today" : "/settings");
-      setState("success");
+      setState(type === "email_change" && !data.session ? "partial" : "success");
     } catch {
       setState("error");
     }
@@ -145,8 +149,8 @@ export function ConfirmEmail() {
     {!valid || state === "error" ? <>
       <p role="alert">This confirmation link has expired or already been used.</p>
       <Link className={primary} href={type === "email_change" ? "/settings" : "/sign-in"}>Request a new confirmation</Link>
-    </> : state === "success" ? <>
-      <p role="status">Email confirmed.</p>
+    </> : state === "success" || state === "partial" ? <>
+      <p role="status">{state === "partial" ? "Confirmation recorded. If your email is still unchanged, check the other inbox for a confirmation link." : "Email confirmed."}</p>
       <Link className={primary} href={destination}>Continue to First Arc</Link>
     </> : <button className={primary} disabled={!client || state === "pending"} onClick={() => void confirm()}>
       {state === "pending" ? "Confirming…" : "Confirm email"}
