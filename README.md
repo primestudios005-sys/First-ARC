@@ -5,7 +5,7 @@ First Arc currently supports email sign-in, goals, milestones, activities, Today
 ## Set up Supabase
 
 1. Create or open a Supabase project. In Authentication, enable the Email provider and allow new users to sign up.
-2. Open Authentication → Email Templates. Edit both **Confirm sign up** and **Magic Link** and use this body in each:
+2. Open Authentication → Email Templates. Use the following code-only body for **Magic link or OTP**. For **Confirm sign up**, use the link template in [Configure password sign-in and email links](#configure-password-sign-in-and-email-links).
 
    ```html
    <p>Your First Arc sign-in code is <strong>{{ .Token }}</strong>.</p>
@@ -229,7 +229,6 @@ In **Authentication → Emails → Templates**, use these bodies. Keep **Magic l
 ```html
 <h2>Confirm your First Arc email</h2>
 <p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=signup">Confirm email</a></p>
-<p>If you asked for an email code instead, enter <strong>{{ .Token }}</strong> in First Arc.</p>
 <p>If you did not request this, you can ignore this email.</p>
 ```
 
