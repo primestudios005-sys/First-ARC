@@ -19,7 +19,8 @@ export default function HelpPage() {
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Sign in</h2>
-          <p>Choose Continue with Google or enter your email address and use the one-time code in your inbox. If the code expires, request a new one. Use the same verified email with either method to open the same First Arc account.</p>
+          <p>Sign in with Google, your email and password, or an email code. If you create a password account, confirm your email before signing in. You can resend confirmation from the check-your-email screen.</p>
+          <p>Use Forgot password to request a link that lets you set a password, including on an account created with Google or an email code. Use the same verified email with any method to open your existing account.</p>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Today</h2>
@@ -64,7 +65,7 @@ export default function HelpPage() {
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Settings</h2>
-          <p>Manage your display name, time zone, and email reminders. A fixed account time zone applies to your planner. Download a JSON copy of your data from Your data. To permanently delete the account and its data, open Delete my account and type DELETE to confirm.</p>
+          <p>In Account, check your sign-in methods, request a change to your email, or set or change a password. Your current email stays active until the change is confirmed. You can also manage your display name, time zone, and email reminders. A fixed account time zone applies to your planner. Download a JSON copy of your data from Your data. To permanently delete the account and its data, open Delete my account and type DELETE to confirm.</p>
           <Link href="/settings" className="inline-flex min-h-11 items-center underline">Open settings</Link>
         </section>
         <section className="space-y-2 rounded-sm border border-line bg-panel p-5">

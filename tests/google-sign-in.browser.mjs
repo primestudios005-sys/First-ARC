@@ -52,6 +52,10 @@ try {
           return route.fulfill({ status: 302, headers: { ...headers, location: site + "/auth/callback?" + query } });
         }
         if (path.endsWith("/token")) {
+          if (url.searchParams.get("grant_type") === "password") {
+            assert.equal(request.postDataJSON().email, email);
+            return json(session(userId, signedInProvider));
+          }
           exchanges++;
           assert.equal(url.searchParams.get("grant_type"), "pkce");
           const body = request.postDataJSON();
@@ -109,7 +113,7 @@ try {
       assert.ok(await google.locator("svg").count());
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await page.getByRole("button", { name: "Send code", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Email me a code instead" }).waitFor();
 
       if (width === 390 && theme === "light") {
         await google.click();
@@ -128,6 +132,7 @@ try {
         await page.waitForURL("**/sign-in?google=failed");
         assert.equal(exchanges, 1);
 
+        await page.getByRole("button", { name: "Email me a code instead" }).click();
         await page.getByLabel("Email address").fill(email);
         await page.getByRole("button", { name: "Send code", exact: true }).click();
         await page.getByLabel("Email code").fill("123456");
@@ -146,6 +151,17 @@ try {
         await page.goto(site + "/goals");
         await page.getByText(ownGoal, { exact: true }).waitFor();
         assert.equal(sameOwnerReads, 2);
+        await page.goto(site + "/settings");
+        await page.getByRole("button", { name: "Sign out", exact: true }).click();
+        await page.waitForURL("**/sign-in");
+
+        await page.getByLabel("Email address").fill(email);
+        await page.getByLabel("Password", { exact: true }).fill("fixture-password");
+        await page.getByRole("button", { name: "Sign in with password" }).click();
+        await page.waitForURL("**/today");
+        await page.goto(site + "/goals");
+        await page.getByText(ownGoal, { exact: true }).waitFor();
+        assert.equal(sameOwnerReads, 3, "Email code, Google, and password read the same owner’s goals");
         await page.goto(site + "/settings");
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
         await page.waitForURL("**/sign-in");

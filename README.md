@@ -213,3 +213,40 @@ Enable Supabase Cron (`pg_cron`) in **Integrations → Cron** if it is not alrea
 Open **Settings → Send feedback** or the Feedback section in Help. Submit a message and check that the form clears. In Supabase **Table Editor → feedback**, sort `created_at` newest first and read the category, message, page, and app version. Only contact a tester if `contact_permission` is true. Use the row's `user_id` to find the account in **Authentication → Users**. The feedback table does not copy the tester's email address.
 
 Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feedback.sql` on a disposable database with the migrations applied.
+
+## Configure password sign-in and email links
+
+Apply `supabase/migrations/20261216120000_password_status.sql` after the earlier migrations. It lets the signed-in user check whether their account has a password. It returns a boolean.
+
+In Supabase **Authentication → Sign In / Providers**, keep Email and Google enabled, allow new users to sign up, and turn **Confirm email** on. Set **Minimum password length** to **8**. Enable **Secure password change** and **Require current password** if that separate setting is available. For confirmation at the new address only, turn **Secure email change** off. Supabase still requires confirmation at the new address. Keep the email send interval at 60 seconds or longer.
+
+In **Authentication → URL Configuration**, keep Site URL `https://first-arc.vercel.app/` and allow `/auth/email`, `/reset-password`, and the existing `/auth/callback` on production and the preview domain. The existing entries `https://first-arc.vercel.app/**` and `https://first-arc-git-*-primestudios005-sys.vercel.app/**` already cover those paths. For local testing, allow `http://localhost:3000/**` if needed.
+
+In **Authentication → Emails → Templates**, use these bodies. Keep **Magic link or OTP** as the existing code-only message.
+
+**Confirm sign up** — subject **Confirm your First Arc email**
+
+```html
+<h2>Confirm your First Arc email</h2>
+<p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=signup">Confirm email</a></p>
+<p>If you asked for an email code instead, enter <strong>{{ .Token }}</strong> in First Arc.</p>
+<p>If you did not request this, you can ignore this email.</p>
+```
+
+**Reset password** — subject **Set your First Arc password**
+
+```html
+<h2>Set your First Arc password</h2>
+<p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=recovery">Set a password</a></p>
+<p>If you did not ask to set or reset your password, you can ignore this email.</p>
+```
+
+**Change email address** — subject **Confirm your new First Arc email**
+
+```html
+<h2>Confirm your new First Arc email</h2>
+<p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=email_change">Confirm new email</a></p>
+<p>If you did not request this change, you can ignore this email.</p>
+```
+
+Test with a disposable account. Confirm a new password account, and use the same verified address with Google and an email code to check that it opens the same data. Try a wrong password, resend cooldown, an expired or used link, a password reset for a passwordless account, email confirmation, other-session sign-out, and deletion. Automated browser tests mock Supabase and send no email.
