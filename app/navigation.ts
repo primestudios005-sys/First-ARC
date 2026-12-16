@@ -1,4 +1,5 @@
 export const plannerLinks = [
+  { icon: "dashboard", title: "Home", href: "/home", guide: "See how your local week is going and how your plan relates to your goals. Open Today to check in." },
   { icon: "today", title: "Today", href: "/today", guide: "See what’s due or overdue. Check in as Done, Partly done, or Skipped." },
   { icon: "goals", title: "Goals", href: "/goals", guide: "Set a goal and break it into milestones. The progress arc fills as you complete them." },
   { icon: "activities", title: "Activities", href: "/activities", guide: "Plan tasks, habits, courses, or videos. You can link them to a goal or leave them on their own." },

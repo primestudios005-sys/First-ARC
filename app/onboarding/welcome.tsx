@@ -27,9 +27,9 @@ function WelcomeFlow({ client, owner }: { client: SupabaseClient; owner: string 
     void checkOnboarding(client, owner, controller.signal).then((next) => {
       if (controller.signal.aborted || leaving.current) return;
       if (next) setStep(next === "tour" ? "tour" : "intro");
-      else router.replace("/today?onboarding=done");
+      else router.replace("/home?onboarding=done");
     }).catch(() => {
-      if (!controller.signal.aborted && !leaving.current) router.replace("/today?onboarding=done");
+      if (!controller.signal.aborted && !leaving.current) router.replace("/home?onboarding=done");
     });
     return () => controller.abort();
   }, [client, owner, router]);
@@ -39,7 +39,7 @@ function WelcomeFlow({ client, owner }: { client: SupabaseClient; owner: string 
   function skip() {
     leaving.current = true;
     void recordOutcome(client, owner, "welcome", "skipped").catch(() => {});
-    router.replace("/today?onboarding=done");
+    router.replace("/home?onboarding=done");
   }
 
   function startTour() {
@@ -84,7 +84,7 @@ function WelcomeFlow({ client, owner }: { client: SupabaseClient; owner: string 
   if (step === "tour") return <Tour onExit={(outcome) => {
     leaving.current = true;
     void recordOutcome(client, owner, "tour", outcome).catch(() => {});
-    router.replace("/today?onboarding=done");
+    router.replace("/home?onboarding=done");
   }} />;
 
   const title = step === "intro" ? "Welcome to First Arc"

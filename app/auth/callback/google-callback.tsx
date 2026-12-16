@@ -35,7 +35,7 @@ export default function GoogleCallback() {
     }
     let active = true;
     void exchange.current.result.then((signedIn) => {
-      if (active) router.replace(signedIn ? "/today" : "/sign-in?google=failed");
+      if (active) router.replace(signedIn ? "/home" : "/sign-in?google=failed");
     });
     return () => { active = false; };
   }, [client, code, errorCode, providerError, router]);

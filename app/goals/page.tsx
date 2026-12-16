@@ -4,6 +4,7 @@ import Goals from "./goals";
 
 export const metadata: Metadata = { title: "Goals | First Arc" };
 
-export default function GoalsPage() {
-  return <PlannerPage current="/goals"><Goals /></PlannerPage>;
+export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const startNew = (await searchParams).new === "1";
+  return <PlannerPage current="/goals"><Goals startNew={startNew} /></PlannerPage>;
 }

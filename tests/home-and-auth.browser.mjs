@@ -16,7 +16,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 try {
   for (const width of [360, 390, 1280]) {
     for (const theme of ["light", "dark"]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+      const page = await context.newPage();
       const plannerRequests = [];
       const authRequests = [];
       await page.route(`${fixture}/**`, async (route) => {
@@ -94,7 +95,7 @@ try {
       assert.deepEqual(plannerRequests, []);
       assert.deepEqual(authRequests, []);
       if (theme === "light" && width === 390) {
-        for (const path of ["/today", "/goals", "/activities", "/week", "/partners", "/settings", "/reminders", "/welcome"]) {
+        for (const path of ["/today", "/dashboard", "/goals", "/activities", "/week", "/partners", "/settings", "/reminders", "/welcome"]) {
           await page.goto(site + path);
           await page.waitForURL("**/sign-in");
           await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
@@ -108,22 +109,28 @@ try {
         await page.getByRole("button", { name: "Send code" }).click();
         await page.getByLabel("Email code").fill("123456");
         await page.getByRole("button", { name: "Verify code" }).click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         assert.equal(authRequests[0][1].email, user.email);
         const [endpoint, { email, token, type }] = authRequests[1];
         assert.deepEqual([endpoint, email, token, type], ["verify", user.email, "123456", "email"]);
-        plannerRequests.length = 0;
-        await page.goto(site);
-        await page.getByRole("link", { name: "Open Today", exact: true }).first().waitFor();
-        assert.deepEqual(plannerRequests, [], "Signed-in home must not query planner data.");
+        const publicPage = await context.newPage();
+        const publicPlannerRequests = [];
+        await publicPage.route(fixture + "/rest/v1/**", (route) => {
+          publicPlannerRequests.push(new URL(route.request().url()).pathname);
+          return route.abort();
+        });
+        await publicPage.goto(site);
+        await publicPage.getByRole("link", { name: "Open Home", exact: true }).first().waitFor();
+        assert.deepEqual(publicPlannerRequests, [], "The public home page must not query planner data.");
+        await publicPage.close();
         await page.goto(site + "/sign-in");
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         await page.goto(site + "/settings");
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
         await page.waitForURL("**/sign-in");
         assert.deepEqual(authRequests.at(-1), ["logout", "local"]);
       }
-      await page.close();
+      await context.close();
       console.log(`Public home passed at ${width}px in ${theme} mode.`);
     }
   }

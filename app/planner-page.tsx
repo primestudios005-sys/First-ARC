@@ -12,7 +12,7 @@ function PlannerLinks({ current, tour, mobile = false }: { current?: Href; tour?
   return plannerLinks.map(({ title, href, icon }) => {
     if (mobile && !icon) return null;
     const selected = tour ? (href === tour ? "step" : undefined) : (current === href ? "page" : undefined);
-    const className = `arc-nav-item ${mobile ? "min-w-0 flex-col px-0.5 py-1.5" : "px-2 lg:px-3"}`;
+    const className = `arc-nav-item ${mobile ? "min-w-0 flex-col py-1.5 max-[359px]:text-[11px]" : "px-2 lg:px-3"}`;
     const contents = <>{mobile && icon && <Icon name={icon} />}<span>{title}</span></>;
     return tour
       ? <span key={href} aria-current={selected} className={className}>{contents}</span>
@@ -56,7 +56,7 @@ export default function PlannerPage({ current, tour, requiresSession = current !
         {children}
       </main>
       <nav aria-label="Planner" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 px-2 py-1">
+        <div className="mx-auto grid max-w-xl grid-cols-[minmax(44px,4fr)_minmax(44px,6fr)_minmax(44px,4fr)_minmax(44px,5fr)_minmax(44px,4fr)_minmax(44px,5fr)] gap-0.5 px-1 py-1">
           <PlannerLinks current={current} tour={tour} mobile />
         </div>
       </nav>

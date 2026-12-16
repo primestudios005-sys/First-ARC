@@ -114,7 +114,7 @@ export function ResetPassword() {
     <h1 className="text-3xl font-semibold">Set a new password</h1>
     {notice ? <>
       <p role="status">{notice}</p>
-      <Link href="/today" className={primary}>Open Today</Link>
+      <Link href="/home" className={primary}>Open Home</Link>
     </> : invalid ? <>
       <p role="alert">This reset code is invalid, has expired, or has already been used.</p>
       <Link href="/forgot-password" className={primary}>Request a new code</Link>
@@ -155,7 +155,7 @@ export function ConfirmEmail() {
         setState("error");
         return;
       }
-      if (data.session) setDestination(type === "signup" ? "/today" : "/settings");
+      if (data.session) setDestination(type === "signup" ? "/home" : "/settings");
       setState(type === "email_change" && !data.session ? "partial" : "success");
     } catch {
       setState("error");

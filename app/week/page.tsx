@@ -4,6 +4,6 @@ import Week from "./week";
 
 export const metadata: Metadata = { title: "Week | First Arc" };
 
-export default function WeekPage() {
-  return <PlannerPage current="/week"><Week /></PlannerPage>;
+export default async function WeekPage({ searchParams }: { searchParams: Promise<{ review?: string }> }) {
+  return <PlannerPage current="/week"><Week previousReview={(await searchParams).review === "previous"} /></PlannerPage>;
 }

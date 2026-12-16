@@ -32,12 +32,12 @@ function Counts({ totals }: { totals: Totals }) {
   );
 }
 
-export default function Week() {
+export default function Week({ previousReview }: { previousReview: boolean }) {
   const client = useSupabase();
   const [owner, setOwner] = useState<string | null>();
   const savedTimeZone = useAccountTimeZone(client, owner);
   const today = useLocalDate(savedTimeZone);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | "previous" | null>(previousReview ? "previous" : null);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{
     owner: string;
@@ -45,7 +45,7 @@ export default function Week() {
     data: Awaited<ReturnType<typeof loadWeek>> | null;
   }>();
   const currentMonday = today ? mondayOf(today) : null;
-  const monday = selected ?? currentMonday;
+  const monday = selected === "previous" ? currentMonday && addDays(currentMonday, -7) : selected ?? currentMonday;
   const sunday = monday ? addDays(monday, 6) : null;
 
   useEffect(() => {

@@ -51,6 +51,11 @@ export default function HelpPage() {
           <p>Use Weekly review to reflect on the week you’re viewing. Answer any of the three prompts and select Save review. Your answers are private, and you can return to that week to edit them.</p>
           <Link href="/week" className="inline-flex min-h-11 items-center underline">Open week</Link>
         </section>
+        <section className="space-y-2 rounded-sm border border-line bg-panel p-5">
+          <h2 className="text-xl font-semibold">Home</h2>
+          <p>See what you’ve covered this week, how it relates to your goals, and what needs attention. Open Today when you want to check in.</p>
+          <Link href="/home" className="inline-flex min-h-11 items-center underline">Open Home</Link>
+        </section>
         <section id="partners" className="space-y-2 rounded-sm border border-line bg-panel p-5">
           <h2 className="text-xl font-semibold">Partners</h2>
           <p>Create an invite code and share it with a friend, or enter a code they gave you. Each code works once and expires after seven days. You can cancel your own code or have up to five partners.</p>

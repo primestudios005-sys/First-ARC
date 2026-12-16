@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { LegalLinks } from "./legal-links";
 import { BrandLogo } from "./brand-logo";
+import { homeDescription, homeHeadline } from "./home-copy";
 import { HomeAction } from "./home-action";
 import { ThemeToggle } from "./theme";
 
 const title = "First Arc | Your goals, kept in sight.";
-const description = "First Arc turns your goals into daily activities and keeps you accountable, on your own or with a partner.";
+const description = homeDescription;
 const socialImage = { url: "/brand/first-arc.png", width: 2100, height: 960, alt: "First Arc logo" };
 const host = process.env.VERCEL_ENV === "preview"
   ? process.env.VERCEL_URL
@@ -83,7 +84,7 @@ export default function Home() {
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:py-24"
         aria-labelledby="home-title">
         <div>
-          <h1 id="home-title" className="max-w-xl text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">Your goals, kept in sight.</h1>
+          <h1 id="home-title" className="max-w-xl text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">{homeHeadline}</h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">{description}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <HomeAction />

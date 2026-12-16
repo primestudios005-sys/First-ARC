@@ -122,7 +122,7 @@ try {
         await goto("/auth/email#token_hash=fixture&type=signup");
         await page.getByRole("button", { name: "Confirm email" }).click();
         await page.getByRole("link", { name: "Continue to First Arc" }).click();
-        await page.waitForURL("**/today");
+        await page.waitForURL("**/home");
         await goto("/settings");
         await page.getByRole("link", { name: "Set a password" }).waitFor();
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -183,12 +183,12 @@ try {
         await page.locator("summary", { hasText: "Change email" }).click();
         await page.getByLabel("New email address").fill("changed@example.invalid");
         await page.getByRole("button", { name: "Request email change" }).click();
-        await page.getByText(/Your current address stays active until/).waitFor();
+        await page.getByRole("status").filter({ hasText: /Your current address stays active until/ }).waitFor();
         assert.ok(events.some(({ path, query, body }) => path === "user" && body?.email === "changed@example.invalid"
           && query.get("redirect_to").startsWith(site + "/auth/email")));
         await page.getByLabel("New email address").fill("occupied@example.invalid");
         await page.getByRole("button", { name: "Request email change" }).click();
-        await page.getByText(/Your current address stays active until/).waitFor();
+        await page.getByRole("status").filter({ hasText: /Your current address stays active until/ }).waitFor();
         assert.equal(await page.getByText(/Already registered/).count(), 0);
         await goto("/auth/email#token_hash=fixture&type=email_change");
         await page.getByRole("button", { name: "Confirm email" }).click();

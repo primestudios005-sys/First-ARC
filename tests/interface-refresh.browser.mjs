@@ -59,7 +59,7 @@ try {
       await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
       await page.getByLabel("Email address").waitFor();
       await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session);
-      for (const path of ["/", "/today", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
+      for (const path of ["/", "/today", "/home", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
         newAccount = path === "/welcome";
         await page.goto(site + path);
         if (newAccount) await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();
@@ -113,7 +113,7 @@ try {
 
       await page.getByText("No cheers yet.").waitFor();
       const nav = page.getByRole("navigation", { name: "Planner" });
-      assert.equal(await nav.getByRole("link").count(), width < 768 ? 5 : 6);
+      assert.equal(await nav.getByRole("link").count(), width < 768 ? 6 : 7);
       assert.equal(await nav.getByRole("link", { name: "Partners" }).getAttribute("aria-current"), "page");
       const logo = page.locator(`.arc-logo-${theme}`);
       await logo.waitFor({ state: "visible" });

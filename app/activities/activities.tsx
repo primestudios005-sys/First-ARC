@@ -28,7 +28,9 @@ function habitSchedule(activity: Activity) {
 export default function Activities() {
   const supabase = useSupabase();
   const router = useRouter();
-  const editId = useSearchParams().get("edit");
+  const search = useSearchParams();
+  const editId = search.get("edit");
+  const startNew = search.get("new") === "1";
   const hasValidEditId = editId !== null && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(editId);
   const [session, setSession] = useState<{ client: NonNullable<ReturnType<typeof useSupabase>>; id: string } | null>();
   const today = useLocalDate(useAccountTimeZone(supabase, session?.id));
@@ -36,7 +38,7 @@ export default function Activities() {
   const [status, setStatus] = useState<Status>("active");
   const [type, setType] = useState<ActivityType | "all">("all");
   const [goal, setGoal] = useState("all");
-  const [editor, setEditor] = useState<Activity | "new" | null>(null);
+  const [editor, setEditor] = useState<Activity | "new" | null>(startNew ? "new" : null);
   const [deleteId, setDeleteId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -123,7 +125,7 @@ export default function Activities() {
   function closeEditor() {
     setEditor(null);
     setError("");
-    if (editId) router.replace("/activities", { scroll: false });
+    if (editId || startNew) router.replace("/activities", { scroll: false });
   }
 
   async function save(values: ActivityFields) {
