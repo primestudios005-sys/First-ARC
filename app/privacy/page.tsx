@@ -20,6 +20,11 @@ export default function PrivacyPage() {
       <p>If you turn on daily reminders, we send a general reminder to your verified sign-in email address. Reminder emails never include goal titles, activity details, or notes. You can turn reminders off in Settings.</p>
     </section>
     <section>
+      <h2>Feedback</h2>
+      <p>When you send feedback, we store your account ID, category, message, the page you came from, the app version, whether you allow us to contact you, and when you sent it. The form does not attach planner content. We use feedback to improve First Arc and may reply at your sign-in email if you allow it.</p>
+      <p>A daily job deletes feedback once it is more than 12 months old. You can export your feedback from Settings. Deleting your account removes your feedback from the active database.</p>
+    </section>
+    <section>
       <h2>What partners can see</h2>
       <p>A connected partner can see your display name, or “Partner” if you haven’t set one, your current streak, this week’s counts for Done, Partly done, Skipped, and Not checked in, and the date of your last check-in. The summary uses your saved time zone, or UTC if you haven’t saved one. Partners can also send and receive preset cheers.</p>
       <p>Partners cannot see your goals, activities, private notes, weekly reviews, settings, or email address. Either person can remove the connection at any time. Removing it stops access to both people’s progress summaries.</p>

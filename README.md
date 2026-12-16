@@ -205,3 +205,11 @@ Partner summaries use the owner's saved time zone, with UTC when no fixed zone h
 5. Open the Partners help and replay the tour from Help. On a phone, check that every bottom navigation item fits.
 
 The browser test uses Playwright with a fake Supabase session and mocked RPCs. Start a local build on port 3193 with `NEXT_PUBLIC_SUPABASE_URL=https://arc-fixture.test` and any nonempty fixture publishable key. Install Playwright and its Chromium browser in a scratch directory, set `PLAYWRIGHT_ROOT` to that directory, then run `node tests/partners.browser.mjs`.
+
+## Tester feedback
+
+Enable Supabase Cron (`pg_cron`) in **Integrations → Cron** if it is not already enabled. Run [the Feedback migration](supabase/migrations/20261216100000_feedback.sql) once after the earlier migrations, including Accountability Partners. The migration creates `first-arc-feedback-retention`, scheduled daily at 03:00 in the database's Cron time zone (UTC by default). Check it under **Integrations → Cron**. Each run removes feedback older than 12 months.
+
+Open **Settings → Send feedback** or the Feedback section in Help. Submit a message and check that the form clears. In Supabase **Table Editor → feedback**, sort `created_at` newest first and read the category, message, page, and app version. Only contact a tester if `contact_permission` is true. Use the row's `user_id` to find the account in **Authentication → Users**. The feedback table does not copy the tester's email address.
+
+Run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/feedback.sql` on a disposable database with the migrations applied.

@@ -74,6 +74,11 @@ export default function HelpPage() {
           <InstallButton />
         </section>
       </div>
+      <section className="mt-4 space-y-2 rounded-sm border border-line bg-panel p-5">
+        <h2 className="text-xl font-semibold">Feedback</h2>
+        <p>Tell us what’s broken, what’s confusing, or what you’d like to see. Sign in to send a message and choose whether we can contact you.</p>
+        <Link href="/feedback?from=help" className="inline-flex min-h-11 items-center underline">Send feedback</Link>
+      </section>
       <nav aria-label="Legal" className="mt-5 flex flex-wrap gap-2"><LegalLinks /></nav>
     </PlannerPage>
   );
