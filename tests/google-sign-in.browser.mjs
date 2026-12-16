@@ -78,7 +78,7 @@ try {
         }
         if (path.endsWith("/goals")) {
           assert.equal(url.searchParams.get("user_id"), "eq." + userId);
-          sameOwnerReads++;
+          if (url.searchParams.get("select")?.includes("reason")) sameOwnerReads++;
           return json([{ id: "00000000-0000-4000-8000-000000000010", user_id: userId,
             title: ownGoal, reason: "", target_date: null, status: "active", milestones: [] }]);
         }

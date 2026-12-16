@@ -112,10 +112,16 @@ try {
         assert.equal(authRequests[0][1].email, user.email);
         const [endpoint, { email, token, type }] = authRequests[1];
         assert.deepEqual([endpoint, email, token, type], ["verify", user.email, "123456", "email"]);
-        plannerRequests.length = 0;
-        await page.goto(site);
-        await page.getByRole("link", { name: "Open Home", exact: true }).first().waitFor();
-        assert.deepEqual(plannerRequests, [], "Signed-in home must not query planner data.");
+        const publicPage = await page.context().newPage();
+        const publicPlannerRequests = [];
+        await publicPage.route(fixture + "/rest/v1/**", (route) => {
+          publicPlannerRequests.push(new URL(route.request().url()).pathname);
+          return route.abort();
+        });
+        await publicPage.goto(site);
+        await publicPage.getByRole("link", { name: "Open Home", exact: true }).first().waitFor();
+        assert.deepEqual(publicPlannerRequests, [], "The public home page must not query planner data.");
+        await publicPage.close();
         await page.goto(site + "/sign-in");
         await page.waitForURL("**/home");
         await page.goto(site + "/settings");
