@@ -5,6 +5,7 @@ First Arc helps people bring their own growth plan, see what to do today, record
 ## Product status
 
 - [x] Email one-time code sign-in and mobile navigation.
+- [x] Google sign-in shipped in PR #19 alongside email one-time code sign-in.
 - [x] Goals, milestones, progress arcs, and activities with video links.
 - [x] Today, check-ins, Week, and weekly reviews.
 - [x] Streaks and a gentle way to adjust plans after missed days.
