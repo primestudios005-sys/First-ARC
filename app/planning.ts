@@ -19,6 +19,8 @@ export type WeekCheckIn = {
   status: "done" | "partly_done" | "skipped";
 };
 export type WeekGoal = { id: string; title: string };
+export type WeekCell = WeekCheckIn["status"] | "planned" | null;
+
 export type Totals = { planned: number; done: number; partly_done: number; skipped: number; notCheckedIn: number };
 
 const midnight = (date: string) => new Date(date + "T00:00:00Z");
@@ -74,7 +76,7 @@ export function summarizeWeek({
   const sunday = days[6].date;
   const dayTotals = new Map(days.map((day) => [day.date, day.totals]));
   const goalNames = new Map(goals.map((goal) => [goal.id, goal.title]));
-  const byGoal = new Map<string | null, { goalId: string | null; title: string; totals: Totals }>();
+  const byGoal = new Map<string | null, { goalId: string | null; title: string; totals: Totals; rows: { id: string; title: string; cells: WeekCell[] }[] }>();
   const byActivity = new Map<string, WeekCheckIn[]>();
   const targets: { id: string; title: string; goalTitle: string; totals: Totals; unlogged: number }[] = [];
 
@@ -90,9 +92,10 @@ export function summarizeWeek({
     const recordedDates = new Set(recorded.map((entry) => entry.local_date));
     const goalId = activity.goal_id;
     const goalTitle = goalId === null ? "No goal" : goalNames.get(goalId) ?? "Goal unavailable";
-    const group = byGoal.get(goalId) ?? { goalId, title: goalTitle, totals: blank() };
+    const group = byGoal.get(goalId) ?? { goalId, title: goalTitle, totals: blank(), rows: [] };
     const flexible = activity.type === "habit" && activity.repeat_mode === "weekly";
     let hasPlan = false;
+    const cells: WeekCell[] = days.map(({ date }) => recorded.find((entry) => entry.local_date === date)?.status ?? null);
 
     for (const entry of recorded) {
       const totals = dayTotals.get(entry.local_date);
@@ -114,10 +117,11 @@ export function summarizeWeek({
         targets.push({ id: activity.id, title: activity.title, goalTitle, totals, unlogged });
         hasPlan = true;
       } else if (!flexible) {
-        for (const day of days) {
+        for (const [index, day] of days.entries()) {
           if (activity.type === "habit" && activity.status !== "active") continue;
           if (!isFixedPlanDay(activity, day.date)) continue;
           hasPlan = true;
+          cells[index] ??= "planned";
           day.totals.planned++;
           group.totals.planned++;
           if (day.date <= today && !recordedDates.has(day.date)) {
@@ -128,7 +132,10 @@ export function summarizeWeek({
       }
     }
 
-    if (hasPlan || recorded.length > 0) byGoal.set(goalId, group);
+    if (hasPlan || recorded.length > 0) {
+      if (cells.some((cell) => cell !== null)) group.rows.push({ id: activity.id, title: activity.title, cells });
+      byGoal.set(goalId, group);
+    }
   }
 
   return {

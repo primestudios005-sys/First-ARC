@@ -38,7 +38,7 @@ const features = [
   ["Daily check-ins", "Record what you did, with an optional note."],
   ["Weekly review", "Reflect on what went well, what got in the way, and what to change."],
   ["Streaks and progress arcs", "See your check-in streak and milestone progress for each goal."],
-  ["Accountability partners", "Share a progress summary with a friend and send preset cheers."],
+  ["Friends", "Share a progress summary with a friend and send preset cheers."],
 ] as const;
 
 const quotes = [

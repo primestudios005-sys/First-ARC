@@ -14,7 +14,7 @@ const session = { user, expires_at, expires_in: 3600, access_token, refresh_toke
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : undefined);
 try {
-  for (const width of [390, 1280]) {
+  for (const width of [360, 390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: "dark", reducedMotion: "reduce" });
     const page = await context.newPage();
     let newAccount = false;
@@ -39,6 +39,14 @@ try {
       if (name === "first_arc_onboarding_status" || name === "account_settings") {
         return route.fulfill({ headers, json: null });
       }
+      if (name === "activities") return route.fulfill({ headers, json: [{
+        id: "activity", title: "Read a chapter", goal_id: null, type: "habit", status: "active",
+        start_date: "2020-01-01", created_at: "2020-01-01T00:00:00Z", end_date: null, due_date: null,
+        repeat_mode: "daily", weekdays: null, times_per_week: null,
+      }] });
+      if (name === "email_reminder_preferences") return route.fulfill({ headers, json: {
+        enabled: true, remind_at: "09:00", time_zone: "UTC",
+      } });
       if (name === "get_first_arc_partners") return route.fulfill({ headers, json: { invite: null, partners: [], cheers: [] } });
       return route.fulfill({ headers, json: [] });
     });
@@ -59,11 +67,27 @@ try {
       await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
       await page.getByLabel("Email address").waitFor();
       await page.evaluate((data) => localStorage.setItem("sb-arc-fixture-auth-token", JSON.stringify(data)), session);
-      for (const path of ["/", "/today", "/goals", "/activities", "/week", "/partners", "/help", "/settings", "/welcome", "/tour"]) {
+      for (const path of ["/", "/today", "/goals", "/activities", "/week", "/friends", "/help", "/settings", "/welcome", "/tour"]) {
         newAccount = path === "/welcome";
         await page.goto(site + path);
         if (newAccount) await page.getByRole("heading", { name: "Welcome to First Arc" }).waitFor();
         await page.locator("h1").first().waitFor();
+        if (path === "/week") {
+          const matrix = page.getByRole("table");
+          await matrix.getByRole("row", { name: /Read a chapter/ }).waitFor();
+          assert.equal(await matrix.getByRole("columnheader").count(), 8);
+          assert.equal(await matrix.getByText("Planned, no check-in", { exact: true }).count(), 7);
+        }
+        if (path === "/settings") {
+          const reminders = page.locator("#email-reminders");
+          const checkbox = reminders.getByLabel("Send me a daily email reminder");
+          await checkbox.waitFor();
+          assert.equal(await checkbox.isChecked(), true);
+          assert.equal(await reminders.getByLabel("Reminder time").inputValue(), "09:00");
+        }
+        if (path === "/today") {
+          assert.equal(await page.getByRole("link", { name: "Email reminders" }).count(), 0);
+        }
         assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, path);
         assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), theme, path);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, path);
@@ -88,7 +112,7 @@ try {
       await page.locator("summary", { hasText: "Delete my account" }).click();
       assert.equal(await page.getByRole("button", { name: "Permanently delete account" }).isEnabled(), false);
 
-      await page.goto(`${site}/partners`);
+      await page.goto(`${site}/friends`);
       const ratios = await page.evaluate(() => {
         const css = getComputedStyle(document.documentElement);
         function luminance(token) {
@@ -114,7 +138,7 @@ try {
       await page.getByText("No cheers yet.").waitFor();
       const nav = page.getByRole("navigation", { name: "Planner" });
       assert.equal(await nav.getByRole("link").count(), width < 768 ? 5 : 6);
-      assert.equal(await nav.getByRole("link", { name: "Partners" }).getAttribute("aria-current"), "page");
+      assert.equal(await nav.getByRole("link", { name: "Friends" }).getAttribute("aria-current"), "page");
       const logo = page.locator(`.arc-logo-${theme}`);
       await logo.waitFor({ state: "visible" });
       await page.waitForFunction((name) => {

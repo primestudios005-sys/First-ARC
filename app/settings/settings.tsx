@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Preferences } from "../reminders/reminder-settings";
 import AccountDetails from "./account-details";
 import { LegalLinks } from "../legal-links";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { useSupabase } from "../supabase";
 import { ThemeSettings } from "../theme";
 import { deleteAccount, exportAccount, loadAccountSettings, saveAccountSettings, type AccountSettings } from "./account-data";
 
-function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner: string; initial: AccountSettings | null }) {
+function ProfileForm({ client, owner, initial, onSaved }: { client: SupabaseClient; owner: string; initial: AccountSettings | null; onSaved: (settings: AccountSettings) => void }) {
   const [name, setName] = useState(initial?.display_name ?? "");
   const [zone, setZone] = useState(initial?.time_zone ?? "");
   const [busy, setBusy] = useState(false);
@@ -28,6 +29,7 @@ function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner
     setError("");
     try {
       const result = await saveAccountSettings(client, owner, { display_name: name, time_zone: zone || null });
+      onSaved(result);
       setName(result.display_name);
       setZone(result.time_zone ?? "");
       setNotice("Settings saved.");
@@ -39,7 +41,7 @@ function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner
   }
 
   return (
-    <form className={`${panel} space-y-4`} onSubmit={submit}>
+    <form id="profile" className={`${panel} space-y-4`} onSubmit={submit}>
       <h2 className="text-xl font-semibold">Profile</h2>
       <label className="block space-y-1">Display name
         <input className={field} value={name} maxLength={80} disabled={busy} autoComplete="name"
@@ -60,7 +62,7 @@ function ProfileForm({ client, owner, initial }: { client: SupabaseClient; owner
   );
 }
 
-function AccountControls({ client, user }: { client: SupabaseClient; user: User }) {
+function AccountControls({ client, user, preview }: { client: SupabaseClient; user: User; preview: boolean }) {
   const router = useRouter();
   const [profile, setProfile] = useState<AccountSettings | null>();
   const [profileError, setProfileError] = useState("");
@@ -162,10 +164,14 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
           <button className={`mt-3 ${button}`} onClick={() => { setProfileError(""); setRetry((count) => count + 1); }}>Try again</button>
         </section>
       ) : profile === undefined ? <p role="status">Loading your settings…</p>
-        : <ProfileForm client={client} owner={user.id} initial={profile} />}
-      <section className={panel}>
+        : <ProfileForm client={client} owner={user.id} initial={profile} onSaved={setProfile} />}
+      <section id="email-reminders" className="space-y-3">
         <h2 className="text-xl font-semibold">Email reminders</h2>
-        <Link className={`mt-3 ${button}`} href="/reminders">Manage email reminders</Link>
+        <p className="text-sm text-muted">Choose a local time for a daily email. Your saved account time zone takes precedence.</p>
+        {preview && <p className="text-sm text-muted">This preview saves preferences. Email delivery is disabled here.</p>}
+        {profileError ? <p className="text-sm text-muted">Reload your profile settings above to manage reminders.</p>
+          : profile === undefined ? <p role="status">Loading your reminder preferences…</p>
+            : <Preferences client={client} owner={user.id} accountZone={profile?.time_zone ?? null} />}
       </section>
       <section className={`${panel} space-y-3`}>
         <h2 className="text-xl font-semibold">Your data</h2>
@@ -193,7 +199,7 @@ function AccountControls({ client, user }: { client: SupabaseClient; user: User 
   );
 }
 
-export default function Settings() {
+export default function Settings({ preview }: { preview: boolean }) {
   const client = useSupabase();
   const [user, setUser] = useState<User | null>();
   useEffect(() => {
@@ -207,13 +213,13 @@ export default function Settings() {
       <h1 className="mb-4 text-3xl font-semibold">Settings</h1>
       <details className={`mb-5 ${panel} py-2`}>
         <summary className="min-h-11 arc-help py-2.5">Help with settings <span aria-hidden="true">?</span></summary>
-        <p className="pb-2 text-muted">Change your email or password, check your sign-in methods, update your name or time zone, manage reminders, download a copy of your data before deleting your account, or send feedback about First Arc.</p>
+        <p className="pb-2 text-muted">Change your email or password, check your sign-in methods, update your name or time zone, manage reminders under Email reminders, download a copy of your data before deleting your account, or send feedback about First Arc.</p>
       </details>
       <div className="mb-4"><ThemeSettings /></div>
       <Link className={`mb-4 ${button}`} href="/tour">Replay the tour</Link>
       {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
         : !client || !user ? <p role="status">Loading your account…</p>
-        : <AccountControls key={user.id} client={client} user={user} />}
+        : <AccountControls key={user.id} client={client} user={user} preview={preview} />}
       <Link className={`mt-5 ${button}`} href="/feedback?from=settings">Send feedback</Link>
       <nav aria-label="Legal" className="mt-5 flex flex-wrap gap-2"><LegalLinks /></nav>
     </>

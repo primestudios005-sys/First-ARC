@@ -74,12 +74,13 @@ try {
   });
 
   await page.goto(`${site}/partners`);
-  await page.getByRole("heading", { name: "Partners", exact: true }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/friends");
+  await page.getByRole("heading", { name: "Friends", exact: true }).waitFor();
   await page.getByText(/Your goals, activities, notes, reviews, settings, and email address are private/).waitFor();
-  await page.locator("summary", { hasText: "Help with partners" }).click();
-  await page.getByRole("link", { name: "Read more about partners" }).waitFor();
+  await page.locator("summary", { hasText: "Help with friends" }).click();
+  await page.getByRole("link", { name: "Read more about friends" }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(await page.getByRole("navigation", { name: "Planner" }).getByRole("link", { name: "Partners" }).getAttribute("aria-current"), "page");
+  assert.equal(await page.getByRole("navigation", { name: "Planner" }).getByRole("link", { name: "Friends" }).getAttribute("aria-current"), "page");
 
   await page.getByRole("button", { name: "Create invite code" }).click();
   assert.equal(await page.getByLabel("Your invite code").inputValue(), testCode);
@@ -108,10 +109,10 @@ try {
   await card.getByLabel("Choose a cheer").selectOption("Nice work this week!");
   for (let i = 0; i < 4; i++) await card.getByRole("button", { name: "Send cheer" }).click();
   await page.getByRole("alert").filter({ hasText: /after midnight UTC/ }).waitFor();
-  await card.getByRole("button", { name: "Remove partner" }).click();
-  await card.getByRole("button", { name: "Keep partner" }).click();
+  await card.getByRole("button", { name: "Remove friend" }).click();
+  await card.getByRole("button", { name: "Keep friend" }).click();
   assert.equal(removeCalls, 0);
-  await card.getByRole("button", { name: "Remove partner" }).click();
+  await card.getByRole("button", { name: "Remove friend" }).click();
   await card.getByRole("button", { name: "Confirm removal" }).click();
   await card.waitFor({ state: "detached" });
   assert.equal(removeCalls, 1);
@@ -124,7 +125,7 @@ try {
     await page.getByRole("heading", { name: step, exact: true }).waitFor();
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
-  await page.getByRole("heading", { name: "Partners", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Friends", exact: true }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log("Partners passed on a 320px viewport: invite, copy, join, progress, cheers, removal, Help, and tour.");
 } finally {

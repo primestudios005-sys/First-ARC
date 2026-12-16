@@ -14,9 +14,13 @@ const redeemMessages: Record<Exclude<RedeemResult, "connected">, string> = {
   invalid: "This code is expired, already used, cancelled, or typed incorrectly. Check the code or ask your friend for a new one.",
   limited: "Too many attempts. Wait an hour before trying again.",
   self: "This is your own code. Enter a code from a friend.",
-  duplicate: "You’re already connected to this partner.",
-  capacity: "One of you already has five partners. Remove a partner before connecting.",
+  duplicate: "You’re already connected to this friend.",
+  capacity: "One of you already has five friends. Remove a friend before connecting.",
 };
+
+function friendName(name?: string) {
+  return !name || name === "Partner" ? "Friend" : name;
+}
 
 const calendarDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 
@@ -33,7 +37,7 @@ function PartnerCard({ partner, disabled, send, remove }: {
 
   return (
     <li className={panel}>
-      <h3 className="break-words text-lg font-semibold">{progress.display_name}</h3>
+      <h3 className="break-words text-lg font-semibold">{friendName(progress.display_name)}</h3>
       <p className="mt-2">Current streak: {progress.current_streak} {progress.current_streak === 1 ? "day" : "days"}</p>
       <p className="text-sm text-muted">Last check-in: {progress.last_check_in
         ? <time dateTime={progress.last_check_in}>{calendarDate.format(new Date(progress.last_check_in))}</time>
@@ -61,15 +65,15 @@ function PartnerCard({ partner, disabled, send, remove }: {
         <button className={primary} disabled={disabled}>Send cheer</button>
       </form>
       <button type="button" ref={removeButton} className={`mt-3 ${button}`} aria-expanded={confirming}
-        disabled={disabled} onClick={() => setConfirming((value) => !value)}>Remove partner</button>
+        disabled={disabled} onClick={() => setConfirming((value) => !value)}>Remove friend</button>
       {confirming && <div className="mt-3 space-y-2">
-        <p>Remove {progress.display_name}? You’ll both lose access to each other’s progress.</p>
+        <p>Remove {friendName(progress.display_name)}? You’ll both lose access to each other’s progress.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primary} disabled={disabled} onClick={() => void remove(id)}>Confirm removal</button>
           <button type="button" className={button} disabled={disabled} onClick={() => {
             setConfirming(false);
             removeButton.current?.focus();
-          }}>Keep partner</button>
+          }}>Keep friend</button>
         </div>
       </div>}
     </li>
@@ -104,8 +108,8 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
       setDashboard(undefined);
       const code = (cause as { code?: string } | null)?.code;
       setLoadError(code === "PGRST202"
-        ? "Partners isn’t set up on this database yet. Apply the accountability partner migration, then try again."
-        : "Could not load Partners. Check your connection and try again.");
+        ? "The Friends page isn’t set up on this database yet. Ask First Arc support for help."
+        : "Could not load Friends. Check your connection and try again.");
     }
   }, [client]);
 
@@ -166,8 +170,8 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
       const result = await sendPartnerCheer(client, id, preset);
       if (result === "sent") return "Cheer sent.";
       setError(result === "limited"
-        ? "You’ve sent three cheers to this partner today. You can send more after midnight UTC."
-        : "This partner is no longer connected.");
+        ? "You’ve sent three cheers to this friend today. You can send more after midnight UTC."
+        : "This friend is no longer connected.");
     });
   }
 
@@ -195,7 +199,7 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
         <p role="alert">{loadError}</p>
         <button type="button" className={`mt-2 ${button}`} onClick={() => void refresh()}>Try again</button>
       </div>}
-      {!dashboard && !loadError && <p role="status">Loading partners…</p>}
+      {!dashboard && !loadError && <p role="status">Loading friends…</p>}
       {dashboard && <>
         <section className={`${panel} space-y-3`}>
           <h2 className="text-xl font-semibold">Invite a friend</h2>
@@ -228,23 +232,23 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
         </form>
         <section aria-labelledby="partner-list">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="partner-list" className="text-xl font-semibold">Your partners ({dashboard.partners.length}/5)</h2>
-            <button type="button" className={button} disabled={pending} onClick={() => void refresh()}>Refresh partners</button>
+            <h2 id="partner-list" className="text-xl font-semibold">Your friends · {dashboard.partners.length} of 5</h2>
+            <button type="button" className={button} disabled={pending} onClick={() => void refresh()}>Refresh friends</button>
           </div>
           {dashboard.partners.length ? <ul className="space-y-3">
             {dashboard.partners.map((partner) => <PartnerCard key={partner.id} partner={partner} disabled={pending}
               send={cheer} remove={(id) => change(async () => {
                 await removePartner(client, id);
-                return "Partner removed.";
+                return "Friend removed.";
               })} />)}
-          </ul> : <p className={panel}>No partners yet. Share your code or enter a friend’s code to connect.</p>}
+          </ul> : <p className={panel}>No friends yet. Share your code or enter a friend’s code to connect.</p>}
         </section>
         <section className={panel} aria-labelledby="partner-cheers">
           <h2 id="partner-cheers" className="text-xl font-semibold">Received cheers</h2>
           {dashboard.cheers.length ? <ul className="mt-2 divide-y divide-line">
             {dashboard.cheers.map((item) => <li key={item.id} className="py-2">
               <p className="break-words">{item.preset} <span className="text-sm text-muted">
-                · {dashboard.partners.find((partner) => partner.id === item.connection_id)?.progress.display_name ?? "Partner"}
+                · {friendName(dashboard.partners.find((partner) => partner.id === item.connection_id)?.progress.display_name)}
               </span></p>
             </li>)}
           </ul> : <p className="mt-2 text-muted">No cheers yet.</p>}
@@ -254,7 +258,7 @@ function PartnerControls({ client }: { client: SupabaseClient }) {
   );
 }
 
-export default function Partners() {
+export default function Friends() {
   const client = useSupabase();
   const [user, setUser] = useState<User | null>();
   useEffect(() => {
@@ -264,15 +268,15 @@ export default function Partners() {
   }, [client]);
 
   return <>
-    <h1 className="mb-4 text-3xl font-semibold">Partners</h1>
+    <h1 className="mb-4 text-3xl font-semibold">Friends</h1>
     <div className="mb-4 space-y-2 text-muted">
-      <p>Partners can see your display name (or “Partner” if it’s blank), current streak, this week’s counts for Done, Partly done, Skipped, and Not checked in, and the date of your last check-in. Your progress uses your own saved time zone.</p>
+      <p>If you haven’t set a display name, friends see “Friend”. Friends can see your display name, current streak, this week’s counts for Done, Partly done, Skipped, and Not checked in, and the date of your last check-in. Your progress uses your own saved time zone.</p>
       <p>Your goals, activities, notes, reviews, settings, and email address are private.</p>
     </div>
     <details className={`mb-5 ${panel} py-2`}>
-      <summary className="min-h-11 arc-help py-2.5">Help with partners <span aria-hidden="true">?</span></summary>
-      <p className="pb-2 text-muted">Share an invite code or enter a friend’s code. You can have up to five partners. Send a preset cheer, or remove a partner whenever you want.</p>
-      <Link href="/help#partners" className="inline-flex min-h-11 items-center underline">Read more about partners</Link>
+      <summary className="min-h-11 arc-help py-2.5">Help with friends <span aria-hidden="true">?</span></summary>
+      <p className="pb-2 text-muted">Share an invite code or enter a friend’s code. You can have up to five friends. Send a preset cheer, or remove a friend whenever you want.</p>
+      <Link href="/help#friends" className="inline-flex min-h-11 items-center underline">Read more about friends</Link>
     </details>
     {client === null || user === null ? <Link className={primary} href="/sign-in">Go to sign-in</Link>
       : !client || !user ? <p role="status">Loading your account…</p>

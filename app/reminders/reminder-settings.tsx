@@ -60,7 +60,7 @@ function ReminderForm({ client, owner, initial, accountZone }: {
             </label>
             <div className="space-y-2">
               <p className="text-muted">Time zone: <span className="text-ink">{(accountZone ?? draft.time_zone).replaceAll("_", " ")}</span></p>
-              <Link className="inline-flex min-h-11 items-center text-muted underline" href="/settings">Manage account time zone</Link>
+              <Link className="inline-flex min-h-11 items-center text-muted underline" href="/settings#profile">Manage account time zone</Link>
               {!accountZone && <button type="button" className={button}
                 onClick={() => edit({ time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}>
                 Use this device’s time zone
@@ -76,7 +76,7 @@ function ReminderForm({ client, owner, initial, accountZone }: {
   );
 }
 
-function Preferences({ client, owner, accountZone }: { client: SupabaseClient; owner: string; accountZone: string | null }) {
+export function Preferences({ client, owner, accountZone }: { client: SupabaseClient; owner: string; accountZone: string | null }) {
   const [preferences, setPreferences] = useState<ReminderPreferences | null>();
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);

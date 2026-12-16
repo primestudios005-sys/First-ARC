@@ -24,6 +24,11 @@ First Arc helps people bring their own growth plan, see what to do today, record
 - The project owner applied the Supabase Auth settings and email templates documented in the README.
 - The app uses a shared password checklist and a typed 8-digit recovery code. Supabase recovery codes expire after 600 seconds and are verified when a new password is submitted.
 
+## Product follow-up
+
+- PR A updates Friends, the Week activity matrix, and the location of email reminder controls. Keep the existing database names and partner privacy rules.
+- The Today dashboard and other tab layouts each require separate approval.
+
 ## Release plan
 
 The planned First Arc release is complete.
@@ -37,7 +42,7 @@ Old planned totals can change when plans are edited because previous schedule ve
 - A user connects with a friend using an invite code. They see each other's basic progress and send preset cheers.
 - Codes use eight easy-to-read characters with no look-alikes. They are single use, expire after seven days, and can be cancelled.
 - Connections are mutual. Each person can have up to five partners. Self-connections and duplicates are disallowed. Either person can remove the connection at any time, which stops access immediately.
-- Partners may only ever see these progress fields: display name (or "Partner"), current streak, this week's counts (done, partly done, skipped, not checked in), and the date of the last check-in. Progress uses the owner's saved time zone. Goals, activities, notes, reviews, settings, and email addresses stay private.
+- Partners may only ever see these progress fields: display name (or "Friend" in the UI), current streak, this week's counts (done, partly done, skipped, not checked in), and the date of the last check-in. Progress uses the owner's saved time zone. Goals, activities, notes, reviews, settings, and email addresses stay private.
 - Cheers are limited to three per partner per day and use these presets only: "Keep going!", "Proud of you!", "You've got this!", "Great streak!", and "Nice work this week!". No free text, emails, or push notifications.
 - This feature excludes chat, public profiles, user search, groups, leaderboards, sharing goal names, and AI.
 
@@ -55,7 +60,7 @@ Old planned totals can change when plans are edited because previous schedule ve
 - Mobile-first, minimal, and accessible. Use the light and dark CSS tokens in `app/globals.css` and Inter.
 - Use `public/brand/first-arc.png` as the source artwork. The interface uses the corresponding light and dark SVGs. Keep the SVGs and install icons aligned with that artwork.
 - Use thin borders, modest corner radii, 44px controls, and plain sentence-case wording.
-- On phones, the bottom navigation shows Today, Goals, Activities, Week, and Partners, with Help under Account. On desktop all six links are in the header.
+- On phones, the bottom navigation shows Today, Goals, Activities, Week, and Friends, with Help under Account. On desktop all six links are in the header.
 
 ## Working rules
 

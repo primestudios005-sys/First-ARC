@@ -93,3 +93,18 @@ test("keeps past check-ins visible after moves, completion, and archive and coun
   equal(result.days[1].totals.done, 1);
   equal(result.goals[0].totals.done, 1);
 });
+
+test("the activity matrix shows local check-in dates, plans and blanks grouped by goal", () => {
+  const result = summary([
+    activity("linked", { goal_id: "goal" }),
+    activity("standalone", { due_date: tuesday }),
+    activity("flexible", { type: "habit", repeat_mode: "weekly", times_per_week: 3 }),
+  ], [entry("linked", tuesday, "partly_done"), entry("flexible", sunday, "done")]);
+  deepEqual(result.goals.map(({ title, rows }) => [title, rows.map(({ id, cells }) => [id, cells])]), [
+    ["No goal", [
+      ["standalone", [null, "planned", null, null, null, null, null]],
+      ["flexible", [null, null, null, null, null, null, "done"]],
+    ]],
+    ["Study", [["linked", ["planned", "partly_done", null, null, null, null, null]]]],
+  ]);
+});

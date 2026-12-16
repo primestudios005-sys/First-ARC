@@ -90,7 +90,7 @@ test("provider retries send the same idempotency key and include the opt-out set
     const message = JSON.parse(options.body);
     deepEqual(message.to, ["recipient@example.test"]);
     match(message.text, /https:\/\/first-arc\.test\/today/);
-    match(message.text, /https:\/\/first-arc\.test\/reminders/);
+    match(message.text, /https:\/\/first-arc\.test\/settings#email-reminders/);
     return new Response(null, { status: keys.length === 1 ? 429 : 200 });
   };
   const config = { apiKey: "fixture", from: "First Arc <test@example.test>", appUrl: new URL("https://first-arc.test") };
